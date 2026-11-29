@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: tradex-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm --workspace=server run db:sync && npm --workspace=server run seed:stocks && npm --workspace=server start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: HMAC_IP_SECRET
+        generateValue: true
+      - key: JWT_ISSUER
+        value: tradex-api
+      - key: JWT_AUDIENCE
+        value: tradex-client
+      - key: ACCESS_TOKEN_TTL
+        value: 15m
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: '7'
+      - key: REFRESH_TOKEN_MAX_DAYS
+        value: '30'
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: MARKET_PROVIDER
+        value: mock
+      - key: PAPER_TRADING_SIMULATION_MODE
+        value: 'true'
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: 'false'
+      - key: SWAGGER_ENABLED
+        value: 'false'
+      - key: LOG_LEVEL
+        value: info

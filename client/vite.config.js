@@ -5,9 +5,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const loaded = loadEnv(mode, process.cwd(), 'VITE_');
   const publicEnv = {
-    VITE_API_URL: loaded.VITE_API_URL || '/api/v1',
-    VITE_WS_URL: loaded.VITE_WS_URL || '',
-    VITE_APP_ENV: loaded.VITE_APP_ENV || mode || 'development',
+    VITE_API_URL: loaded.VITE_API_URL || process.env.VITE_API_URL || '/api/v1',
+    VITE_WS_URL: loaded.VITE_WS_URL || process.env.VITE_WS_URL || '',
+    VITE_APP_ENV: loaded.VITE_APP_ENV || process.env.VITE_APP_ENV || mode || 'development',
   };
 
   return {
