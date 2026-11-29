@@ -1,0 +1,45 @@
+# Environment variables (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Keys, certs, credentials
+*.pem
+*.key
+*.p12
+*.pfx
+service-account*.json
+credentials*
+*.sqlite
+*.sqlite3
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+.cache/
+
+# Logs & temporary files
+logs/
+*.log
+npm-debug.log*
+.eslintcache
+
+# Database dumps / backups
+*.bson
+*.archive
+*.gz
+dump/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

@@ -1,0 +1,16 @@
+{
+  "ignores": [
+    "@babel/core",
+    "@babel/preset-env",
+    "@babel/preset-react",
+    "@testing-library/jest-dom",
+    "autoprefixer",
+    "babel-jest",
+    "identity-obj-proxy",
+    "jest",
+    "jest-environment-jsdom",
+    "postcss",
+    "tailwindcss",
+    "vite"
+  ]
+}

@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-test:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan on full history
+        uses: gitleaks/gitleaks-action@bf2dc8e55639c1e091e9b45970152e4313705814 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Prettier check
+        run: npm run format:check
+
+      - name: Check unused dependencies
+        run: npm run depcheck
+
+      - name: Run tests
+        env:
+          NODE_ENV: test
+          MONGODB_URI: mongodb://localhost:27017/tradex_test
+        run: npm test
+
+      - name: Build client
+        run: npm run build
+
+      - name: Verify no secret patterns in VITE_ env or client bundle
+        run: |
+          if grep -rnE "VITE_[A-Z0-9_]*(SECRET|KEY|TOKEN|PASSWORD|DSN_PRIVATE)" client/.env.example; then
+            echo "Forbidden VITE_ secret variable detected"
+            exit 1
+          fi
+          if grep -rnE "(JWT_ACCESS_SECRET|CSRF_SECRET|HMAC_IP_SECRET|ADMIN_BOOTSTRAP_PASSWORD)" client/dist/; then
+            echo "Server secret identifier leaked into client build"
+            exit 1
+          fi

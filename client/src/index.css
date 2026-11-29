@@ -1,0 +1,508 @@
+@import './styles/royalTheme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--text);
+    background: var(--glass-canvas);
+    background-attachment: fixed;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  body {
+    background: var(--glass-canvas);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  h1,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow, filter;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+  }
+
+  input,
+  textarea,
+  select {
+    color: var(--text);
+    caret-color: var(--accent-bright);
+  }
+
+  select option {
+    background-color: var(--card);
+    color: var(--text);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px var(--card-hover) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .text-brand {
+    color: var(--brand-text);
+  }
+
+  .text-glow-violet {
+    text-shadow: var(--text-glow);
+  }
+
+  .text-royal-gradient {
+    color: var(--text);
+    background: var(--text-royal-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@layer components {
+  /* Paper Trading Top Banner */
+  .royal-paper-banner {
+    background: var(--banner-bg);
+    border-bottom: 1px solid var(--banner-border);
+    color: var(--banner-text);
+  }
+
+  .royal-paper-banner-icon {
+    color: var(--banner-icon);
+  }
+
+  /* Royal Violet Pill Buttons */
+  .royal-btn-primary {
+    background-image: var(--btn-primary-bg);
+    box-shadow: var(--btn-primary-shadow);
+    border-radius: var(--radius-pill);
+  }
+
+  .royal-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.16);
+    box-shadow: var(--btn-primary-hover-shadow);
+  }
+
+  .royal-btn-secondary {
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
+    border-radius: var(--radius-pill);
+  }
+
+  .royal-btn-secondary:hover:not(:disabled) {
+    background: var(--btn-secondary-hover-bg);
+    border-color: var(--glass-border-hover);
+    filter: brightness(1.12);
+    box-shadow: var(--shadow-violet);
+  }
+
+  .royal-btn-danger-pill {
+    border-radius: var(--radius-pill);
+  }
+
+  .royal-btn-danger-pill:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+
+  /* Auth & Tactile Neumorphism Surfaces */
+  .neu-page {
+    background: var(--neu-canvas);
+    color: var(--text);
+  }
+
+  .neu-card {
+    background: var(--neu-surface);
+    border: 1px solid var(--neu-border);
+    border-radius: var(--radius-card);
+    box-shadow:
+      10px 10px 22px var(--neu-dark),
+      -8px -8px 20px var(--neu-light);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 180ms ease;
+  }
+
+  .neu-pill {
+    background: var(--neu-surface);
+    border: 1px solid var(--neu-border);
+    box-shadow:
+      5px 5px 12px var(--neu-dark),
+      -4px -4px 10px var(--neu-light);
+  }
+
+  .neu-inset {
+    background: var(--neu-inset-bg);
+    color: var(--text);
+    border: 1px solid var(--neu-border);
+    box-shadow:
+      inset 5px 5px 10px var(--neu-dark),
+      inset -4px -4px 10px var(--neu-light);
+  }
+
+  .neu-inset::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  .neu-inset:focus {
+    outline: none;
+    background: var(--card-hover);
+    border-color: var(--accent);
+    box-shadow:
+      inset 3px 3px 8px var(--neu-dark),
+      inset -3px -3px 8px var(--neu-light),
+      0 0 0 3px var(--accent-surface);
+  }
+
+  .neu-inset-error {
+    border-color: var(--loss);
+    box-shadow:
+      inset 4px 4px 8px var(--neu-dark),
+      inset -3px -3px 8px var(--neu-light),
+      0 0 0 2px var(--loss-surface);
+  }
+
+  .neu-btn {
+    background: var(--neu-surface);
+    color: var(--text);
+    border: 1px solid var(--neu-border);
+    box-shadow:
+      4px 4px 10px var(--neu-dark),
+      -3px -3px 8px var(--neu-light);
+  }
+
+  .neu-btn:hover:not(:disabled) {
+    border-color: var(--glass-border-hover);
+  }
+
+  .neu-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .neu-btn-primary {
+    background: var(--btn-primary-bg);
+    color: var(--on-solid);
+    border: 1px solid var(--accent-border);
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  .neu-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.14);
+    box-shadow: var(--btn-primary-hover-shadow);
+  }
+
+  .neu-btn-danger {
+    background: var(--loss);
+    color: var(--on-solid);
+    border: 1px solid var(--loss-border);
+  }
+
+  /* Sidebar Royal Violet Navigation Pills */
+  .skeuo-nav-item,
+  .royal-nav-item {
+    background: var(--sidebar-item-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .skeuo-nav-item:hover,
+  .royal-nav-item:hover {
+    background: var(--sidebar-item-hover-bg);
+    border-color: var(--sidebar-item-hover-border);
+  }
+
+  .skeuo-nav-item-active,
+  .skeuo-nav-item-active:hover,
+  .royal-nav-item-active,
+  .royal-nav-item-active:hover {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    border-color: var(--sidebar-active-border);
+    box-shadow: 0 0 18px -6px rgba(147, 18, 255, 0.45);
+  }
+
+  .skeuo-nav-socket {
+    background: var(--sidebar-socket-bg);
+    border: 1px solid transparent;
+  }
+
+  .skeuo-nav-socket-active {
+    background: var(--sidebar-socket-active-bg);
+    border-color: var(--sidebar-active-border);
+    color: var(--brand-text);
+  }
+
+  .skeuo-nav-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--accent-bright);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* Frosted Planet-Glow Glass Card System (No Nested Blur Stacks) */
+  .liquid-canvas {
+    background: var(--glass-canvas);
+    background-attachment: fixed;
+    color: var(--text);
+  }
+
+  .liquid-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--glass-card-shadow);
+    transition:
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-glass:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-hover-shadow);
+    transform: translateY(-2px);
+  }
+
+  .liquid-glass-interactive:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-hover-shadow);
+    transform: translateY(-3px);
+  }
+
+  .liquid-glass-hero {
+    position: relative;
+    background: var(--glass-bg-hero);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--glass-hero-border);
+    border-radius: var(--radius-hero);
+    box-shadow: var(--glass-hero-shadow);
+    transition:
+      border-color 0.22s ease,
+      box-shadow 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-glass-hero::before {
+    content: '';
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: -1px;
+    height: 1.5px;
+    background: var(--hero-streak);
+    box-shadow: 0 0 18px 1px rgba(147, 18, 255, 0.65);
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .liquid-glass-hero:hover {
+    box-shadow: var(--glass-hover-shadow);
+    transform: translateY(-2px);
+  }
+
+  .liquid-glass-chrome {
+    background: var(--glass-chrome);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 10px 30px -12px var(--shadow-lg);
+  }
+
+  /* Inner translucent surfaces without redundant backdrop-filter stacks */
+  .liquid-glass-subtle {
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+
+  .liquid-pill {
+    background: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+
+  .glass-sheen {
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 1rem;
+  }
+
+  .bento-grid > * {
+    animation: glassCardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .bento-grid > *:nth-child(1) {
+    animation-delay: 0.03s;
+  }
+  .bento-grid > *:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .bento-grid > *:nth-child(3) {
+    animation-delay: 0.13s;
+  }
+  .bento-grid > *:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  .bento-grid > *:nth-child(5) {
+    animation-delay: 0.23s;
+  }
+  .bento-grid > *:nth-child(6) {
+    animation-delay: 0.28s;
+  }
+  .bento-grid > *:nth-child(n + 7) {
+    animation-delay: 0.33s;
+  }
+
+  .bento-tile {
+    grid-column: span 12 / span 12;
+    border-radius: var(--radius-card);
+  }
+
+  .bento-subtile {
+    border-radius: var(--radius-control);
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg-subtle);
+    box-shadow: var(--glass-inner-glow);
+  }
+
+  @media (min-width: 640px) {
+    .bento-grid {
+      gap: 1.25rem;
+    }
+  }
+
+  .animate-page-enter {
+    animation: glassCardRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .chart-line-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: chartDrawIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .flash-gain {
+    animation: flashGain 0.65s ease-out;
+  }
+
+  .flash-loss {
+    animation: flashLoss 0.65s ease-out;
+  }
+}
+
+@keyframes glassCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chartDrawIn {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flashGain {
+  0% {
+    background-color: var(--flash-gain-color);
+    box-shadow: 0 0 12px var(--flash-gain-color);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@keyframes flashLoss {
+  0% {
+    background-color: var(--flash-loss-color);
+    box-shadow: 0 0 12px var(--flash-loss-color);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(147, 18, 255, 0.35);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 139, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .bento-grid > *,
+  .animate-page-enter,
+  .chart-line-draw {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+}

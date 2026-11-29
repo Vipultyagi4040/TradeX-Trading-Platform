@@ -1,0 +1,50 @@
+name: Deploy & Production Smoke Test
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Deployment target environment'
+        required: true
+        default: 'production'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-smoke:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Trigger Backend Deploy Webhook
+        if: ${{ env.RENDER_DEPLOY_HOOK_URL != '' }}
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          echo "Triggering Render/Railway deploy hook..."
+          curl -s -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Wait for backend service stabilization
+        run: sleep 15
+
+      - name: Run Production Smoke Test
+        env:
+          TARGET_URL: ${{ secrets.PROD_API_URL || 'https://api.tradex.example.com' }}
+        run: |
+          npm --workspace=server run smoke:prod -- "$TARGET_URL"

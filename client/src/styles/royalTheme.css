@@ -1,0 +1,298 @@
+/* ==========================================================================
+   TradeX Royal Violet + Planet Glow Glassmorphism Tokens
+   ========================================================================== */
+
+:root,
+[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+
+  /* Core Palette (Royal Violet — matches /royal) */
+  --bg: #000000;
+  --card: #140a23;
+  --card-hover: #1d1032;
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #f7f7f8;
+  --text-muted: #a6a2b2;
+  --text-secondary: #d4cfe0;
+  --accent: #9312ff;
+  --accent-light: #a020ff;
+  --accent-dark: #7a1cf8;
+  --accent-bright: #c88bff;
+  --brand-text: #c88bff;
+  --profit: #45b558;
+  --loss: #f03b2a;
+  --on-solid: #ffffff;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --text-glow: 0 0 24px rgba(200, 139, 255, 0.34);
+  --text-royal-grad: linear-gradient(180deg, #ffffff 15%, #d6a8ff 72%, #9312ff 100%);
+
+  /* Radii (16px - 20px Glass Cards) */
+  --radius-card: 18px;
+  --radius-hero: 20px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
+
+  /* Derived Semantic Tokens */
+  --bg-app: var(--bg);
+  --bg-surface: rgba(20, 10, 35, 0.72);
+  --bg-elevated: rgba(30, 16, 52, 0.82);
+  --bg-subtle: rgba(20, 10, 35, 0.56);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(200, 139, 255, 0.38);
+
+  --text-primary: var(--text);
+
+  --gain-primary: var(--profit);
+  --gain-text: #56c96a;
+  --gain-surface: rgba(69, 181, 88, 0.14);
+  --gain-border: rgba(69, 181, 88, 0.36);
+
+  --loss-primary: var(--loss);
+  --loss-text: #ff5b4d;
+  --loss-surface: rgba(240, 59, 42, 0.14);
+  --loss-border: rgba(240, 59, 42, 0.38);
+
+  --warn-base: #d99b43;
+  --warn-primary: #d99b43;
+  --warn-text: #f6c478;
+  --warn-surface: rgba(217, 155, 67, 0.14);
+  --warn-border: rgba(217, 155, 67, 0.34);
+
+  --sim-base: #9312ff;
+  --sim-text: #c88bff;
+  --sim-surface: rgba(147, 18, 255, 0.16);
+  --sim-border: rgba(147, 18, 255, 0.38);
+
+  --accent-brand: var(--accent);
+  --accent-surface: rgba(147, 18, 255, 0.18);
+  --accent-border: rgba(147, 18, 255, 0.42);
+
+  /* Paper Trading Top Banner */
+  --banner-bg: linear-gradient(
+    90deg,
+    rgba(147, 18, 255, 0.14) 0%,
+    rgba(217, 155, 67, 0.1) 50%,
+    rgba(147, 18, 255, 0.14) 100%
+  );
+  --banner-border: rgba(255, 255, 255, 0.1);
+  --banner-text: #ede4ff;
+  --banner-icon: #f0b35e;
+
+  /* Shadows & Glows */
+  --overlay-backdrop: rgba(0, 0, 0, 0.78);
+  --shadow-base: #000000;
+  --shadow-sm: rgba(0, 0, 0, 0.45);
+  --shadow-md: rgba(0, 0, 0, 0.6);
+  --shadow-lg: rgba(0, 0, 0, 0.74);
+  --shadow-xl: rgba(0, 0, 0, 0.84);
+  --shadow-2xl: rgba(0, 0, 0, 0.92);
+  --shadow-violet: 0 0 28px rgba(147, 18, 255, 0.24);
+  --shadow-violet-strong: 0 0 36px rgba(147, 18, 255, 0.44);
+
+  /* Buttons */
+  --btn-primary-bg: linear-gradient(180deg, #a020ff, #7a1cf8);
+  --btn-primary-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  --btn-primary-hover-shadow:
+    0 0 28px rgba(147, 18, 255, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+  --btn-secondary-bg: rgba(22, 22, 26, 0.86);
+  --btn-secondary-border: rgba(255, 255, 255, 0.1);
+  --btn-secondary-hover-bg: rgba(34, 22, 54, 0.92);
+
+  /* Fallback Canvas Behind AppSpaceBackground */
+  --glass-canvas: #000000;
+  --bg-dim-scrim: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(6, 2, 12, 0.72) 55%,
+    rgba(0, 0, 0, 0.84) 100%
+  );
+
+  /* Frosted Glass Card & Chrome System */
+  --glass-bg: rgba(20, 10, 35, 0.45);
+  --glass-bg-hero: linear-gradient(180deg, rgba(28, 14, 48, 0.58) 0%, rgba(14, 7, 26, 0.62) 100%);
+  --glass-bg-hover: rgba(30, 16, 52, 0.56);
+  --glass-bg-subtle: rgba(16, 8, 28, 0.58);
+  --glass-chrome: rgba(14, 7, 24, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-hero-border: rgba(200, 139, 255, 0.46);
+  --glass-border-hover: rgba(200, 139, 255, 0.44);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-inner-glow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 24px rgba(147, 18, 255, 0.09);
+  --hero-streak: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(200, 139, 255, 0.85) 28%,
+    #9312ff 50%,
+    rgba(200, 139, 255, 0.85) 72%,
+    transparent 100%
+  );
+  --glass-bottom-rim: rgba(0, 0, 0, 0.45);
+  --glass-card-shadow:
+    0 16px 38px -14px rgba(0, 0, 0, 0.85), 0 0 26px -12px rgba(147, 18, 255, 0.2),
+    var(--glass-inner-glow);
+  --glass-hero-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.9), 0 0 34px -8px rgba(147, 18, 255, 0.34),
+    inset 0 0 28px rgba(147, 18, 255, 0.12);
+  --glass-hover-shadow:
+    0 20px 42px -12px rgba(0, 0, 0, 0.9), 0 0 34px rgba(147, 18, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 26px rgba(147, 18, 255, 0.14);
+  --bg-surface-glass: var(--glass-chrome);
+
+  /* Sidebar Tokens */
+  --sidebar-item-bg: transparent;
+  --sidebar-item-hover-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-item-hover-border: rgba(255, 255, 255, 0.12);
+  --sidebar-active-bg: rgba(147, 18, 255, 0.22);
+  --sidebar-active-border: rgba(200, 139, 255, 0.44);
+  --sidebar-active-text: #f7f7f8;
+  --sidebar-socket-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-socket-active-bg: rgba(147, 18, 255, 0.3);
+
+  /* Charts & Live Flash */
+  --chart-line: #b366ff;
+  --chart-fill: #9312ff;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --flash-gain-color: rgba(69, 181, 88, 0.32);
+  --flash-loss-color: rgba(240, 59, 42, 0.32);
+
+  /* Neumorphism Tokens (Public Auth Pages preserved cleanly) */
+  --neu-canvas: #07050c;
+  --neu-surface: linear-gradient(145deg, #161024, #0d0a16);
+  --neu-inset-bg: #08060e;
+  --neu-light: rgba(147, 18, 255, 0.12);
+  --neu-dark: rgba(0, 0, 0, 0.85);
+  --neu-border: rgba(147, 18, 255, 0.28);
+}
+
+[data-theme='light'],
+.light {
+  color-scheme: light;
+
+  --bg: #f6f4fc;
+  --card: #ffffff;
+  --card-hover: #f2ecff;
+  --border: rgba(122, 28, 248, 0.2);
+  --text: #14101f;
+  --text-muted: #5d5770;
+  --text-secondary: #3f3854;
+  --accent: #7a1cf8;
+  --accent-light: #9312ff;
+  --accent-dark: #6311d4;
+  --accent-bright: #7a1cf8;
+  --brand-text: #6a14e0;
+  --profit: #15803d;
+  --loss: #dc2626;
+  --on-solid: #ffffff;
+
+  --text-glow: 0 0 16px rgba(122, 28, 248, 0.16);
+  --text-royal-grad: linear-gradient(180deg, #14101f 15%, #6a14e0 100%);
+
+  --bg-app: var(--bg);
+  --bg-surface: var(--card);
+  --bg-elevated: var(--card-hover);
+  --bg-subtle: #ede7fa;
+  --border-subtle: rgba(122, 28, 248, 0.18);
+  --border-strong: rgba(122, 28, 248, 0.36);
+  --text-primary: var(--text);
+
+  --gain-primary: var(--profit);
+  --gain-text: #15803d;
+  --gain-surface: rgba(21, 128, 61, 0.12);
+  --gain-border: rgba(21, 128, 61, 0.3);
+
+  --loss-primary: var(--loss);
+  --loss-text: #b91c1c;
+  --loss-surface: rgba(220, 38, 38, 0.1);
+  --loss-border: rgba(220, 38, 38, 0.28);
+
+  --warn-base: #b45309;
+  --warn-primary: #b45309;
+  --warn-text: #92400e;
+  --warn-surface: rgba(180, 83, 9, 0.12);
+  --warn-border: rgba(180, 83, 9, 0.28);
+
+  --sim-base: #7a1cf8;
+  --sim-text: #6a14e0;
+  --sim-surface: rgba(122, 28, 248, 0.12);
+  --sim-border: rgba(122, 28, 248, 0.28);
+
+  --accent-brand: var(--accent);
+  --accent-surface: rgba(122, 28, 248, 0.12);
+  --accent-border: rgba(122, 28, 248, 0.32);
+
+  --banner-bg: linear-gradient(90deg, rgba(122, 28, 248, 0.09), rgba(180, 83, 9, 0.08));
+  --banner-border: rgba(122, 28, 248, 0.22);
+  --banner-text: #3b2764;
+  --banner-icon: #b45309;
+
+  --overlay-backdrop: rgba(20, 16, 31, 0.45);
+  --shadow-base: #14101f;
+  --shadow-sm: rgba(20, 16, 31, 0.08);
+  --shadow-md: rgba(20, 16, 31, 0.12);
+  --shadow-lg: rgba(20, 16, 31, 0.16);
+  --shadow-xl: rgba(20, 16, 31, 0.2);
+  --shadow-2xl: rgba(20, 16, 31, 0.24);
+  --shadow-violet: 0 4px 20px rgba(122, 28, 248, 0.14);
+  --shadow-violet-strong: 0 8px 28px rgba(122, 28, 248, 0.26);
+
+  --btn-primary-bg: linear-gradient(180deg, #9312ff, #7a1cf8);
+  --btn-primary-shadow: 0 2px 10px rgba(122, 28, 248, 0.22);
+  --btn-primary-hover-shadow: 0 6px 20px rgba(147, 18, 255, 0.36);
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-border: rgba(122, 28, 248, 0.22);
+  --btn-secondary-hover-bg: #f2ecff;
+
+  --glass-canvas:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(147, 18, 255, 0.12) 0%, transparent 72%),
+    var(--bg);
+  --bg-dim-scrim: none;
+
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg-hero: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(242, 236, 255, 0.88));
+  --glass-bg-hover: rgba(242, 236, 255, 0.96);
+  --glass-bg-subtle: rgba(246, 242, 255, 0.92);
+  --glass-chrome: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(122, 28, 248, 0.18);
+  --glass-hero-border: rgba(122, 28, 248, 0.36);
+  --glass-border-hover: rgba(147, 18, 255, 0.44);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --hero-streak: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(122, 28, 248, 0.65) 50%,
+    transparent 100%
+  );
+  --glass-bottom-rim: rgba(122, 28, 248, 0.08);
+  --glass-card-shadow: 0 10px 28px -12px rgba(45, 22, 92, 0.14);
+  --glass-hero-shadow: 0 14px 36px -12px rgba(122, 28, 248, 0.22);
+  --glass-hover-shadow: 0 14px 34px -10px rgba(122, 28, 248, 0.2);
+  --bg-surface-glass: var(--glass-chrome);
+
+  --sidebar-item-bg: transparent;
+  --sidebar-item-hover-bg: rgba(122, 28, 248, 0.06);
+  --sidebar-item-hover-border: rgba(122, 28, 248, 0.22);
+  --sidebar-active-bg: rgba(122, 28, 248, 0.14);
+  --sidebar-active-border: rgba(122, 28, 248, 0.36);
+  --sidebar-active-text: #5610ba;
+  --sidebar-socket-bg: rgba(122, 28, 248, 0.08);
+  --sidebar-socket-active-bg: rgba(122, 28, 248, 0.2);
+
+  --chart-line: #7a1cf8;
+  --chart-fill: #9312ff;
+  --chart-grid: rgba(122, 28, 248, 0.12);
+  --flash-gain-color: rgba(21, 128, 61, 0.18);
+  --flash-loss-color: rgba(220, 38, 38, 0.18);
+
+  --neu-canvas: var(--bg);
+  --neu-surface: linear-gradient(145deg, #ffffff, #efe8fc);
+  --neu-inset-bg: #ebe3fa;
+  --neu-light: rgba(255, 255, 255, 0.96);
+  --neu-dark: rgba(93, 87, 112, 0.24);
+  --neu-border: rgba(122, 28, 248, 0.2);
+}

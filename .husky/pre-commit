@@ -1,0 +1,9 @@
+npx lint-staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --config .gitleaks.toml
+else
+  echo "ERROR: gitleaks not installed — install it before committing." >&2
+  echo "Install Gitleaks (e.g. 'winget install Gitleaks.Gitleaks' on Windows) and retry." >&2
+  exit 1
+fi

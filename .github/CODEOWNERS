@@ -1,0 +1,5 @@
+# Security-sensitive paths (update with GitHub handles before enabling branch protection)
+/server/src/middlewares/ @owner
+/server/src/services/trading/ @owner
+/.github/workflows/ @owner
+/.gitleaks.toml @owner

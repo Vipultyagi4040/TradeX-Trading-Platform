@@ -1,0 +1,17 @@
+title = "TradeX Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow explicit placeholder tokens in .env.example and test/doc examples"
+paths = [
+  '''^\.gitleaks\.toml$''',
+  '''^server/\.env\.example$''',
+  '''^client/\.env\.example$''',
+  '''^PRD\.md$''',
+  '''^docs/''',
+]
+regexes = [
+  '''REPLACE_ME[A-Z0-9_]*''',
+]
