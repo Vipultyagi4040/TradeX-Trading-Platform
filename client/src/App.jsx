@@ -16,6 +16,7 @@ const LoginPage = lazy(() => import('./pages/public/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/public/RegisterPage.jsx'));
 const HeroPreviewPage = lazy(() => import('./pages/public/HeroPreviewPage.jsx'));
 const RoyalLandingPage = lazy(() => import('./pages/public/RoyalLandingPage.jsx'));
+const GlassyPreviewPage = lazy(() => import('./pages/public/GlassyPreviewPage.jsx'));
 const ForgotPasswordPage = lazy(() => import('./pages/public/ForgotPasswordPage.jsx'));
 const ResetPasswordPage = lazy(() => import('./pages/public/ResetPasswordPage.jsx'));
 
@@ -79,6 +80,14 @@ export function AppRoutes() {
           element={
             <RouteSuspense>
               <HeroPreviewPage />
+            </RouteSuspense>
+          }
+        />
+        <Route
+          path="/glassy"
+          element={
+            <RouteSuspense>
+              <GlassyPreviewPage />
             </RouteSuspense>
           }
         />

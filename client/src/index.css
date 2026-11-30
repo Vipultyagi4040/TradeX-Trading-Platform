@@ -1,4 +1,4 @@
-@import './styles/royalTheme.css';
+@import './styles/glassyTheme.css';
 
 @tailwind base;
 @tailwind components;
@@ -7,6 +7,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     color: var(--text);
     background: var(--glass-canvas);
     background-attachment: fixed;
@@ -16,6 +17,8 @@
   }
 
   body {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     background: var(--glass-canvas);
     background-attachment: fixed;
     color: var(--text);
@@ -93,15 +96,16 @@
     color: var(--banner-icon);
   }
 
-  /* Royal Violet Pill Buttons */
+  /* Glassy Pill Buttons */
   .royal-btn-primary {
-    background-image: var(--btn-primary-bg);
+    background: var(--btn-primary-bg);
+    color: var(--gd-primary-ink);
     box-shadow: var(--btn-primary-shadow);
     border-radius: var(--radius-pill);
   }
 
   .royal-btn-primary:hover:not(:disabled) {
-    filter: brightness(1.16);
+    filter: brightness(1.1);
     box-shadow: var(--btn-primary-hover-shadow);
   }
 
@@ -109,12 +113,12 @@
     background: var(--btn-secondary-bg);
     border: 1px solid var(--btn-secondary-border);
     border-radius: var(--radius-pill);
+    color: var(--gd-ink);
   }
 
   .royal-btn-secondary:hover:not(:disabled) {
     background: var(--btn-secondary-hover-bg);
     border-color: var(--glass-border-hover);
-    filter: brightness(1.12);
     box-shadow: var(--shadow-violet);
   }
 
@@ -479,12 +483,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(147, 18, 255, 0.35);
+  background: color-mix(in srgb, var(--gd-ink) 28%, transparent);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 139, 255, 0.6);
+  background: color-mix(in srgb, var(--gd-ink) 46%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

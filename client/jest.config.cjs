@@ -6,6 +6,8 @@ module.exports = {
     '^.+\\.jsx?$': 'babel-jest',
   },
   moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@fontsource(-variable)?/.*$': 'identity-obj-proxy',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '^lightweight-charts$':
       '<rootDir>/../node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js',
