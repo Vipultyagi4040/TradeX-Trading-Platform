@@ -14,10 +14,16 @@ import {
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackStates.jsx';
 import { PriceChange } from '../../components/PriceChange.jsx';
 import { StockTable } from '../../components/StockTable.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
-import { RubberSegment } from '../../components/ui/RubberSegment.jsx';
-import { Sparkline } from '../../components/ui/Sparkline.jsx';
+import {
+  GlassButton,
+  GlassInput,
+  GlassPanel,
+  GlassSelect,
+  PageHeader,
+  RubberSegment,
+  Sparkline,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { selectLiveQuotesMap } from '../../features/realtime/realtimeSlice.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
@@ -39,25 +45,23 @@ function MarketIndicesBanner({ stocks, liveQuotesMap, overview, isLoading }) {
   const benchmarks = computeUsBenchmarks(stocks, liveQuotesMap, overview);
 
   return (
-    <Card className="col-span-12 xl:col-span-5 flex flex-col">
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-            US Index Proxies
-          </CardTitle>
-          <Badge variant="purple" size="xs">
-            SIMULATED
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-3 space-y-2.5 flex-1 flex flex-col justify-between">
+    <GlassPanel
+      title="US Index Proxies"
+      action={
+        <StatusBadge status="SIMULATED" tone="ochre">
+          SIMULATED
+        </StatusBadge>
+      }
+      className="col-span-12 xl:col-span-5 flex flex-col"
+    >
+      <div className="space-y-2.5 flex-1 flex flex-col justify-between">
         {benchmarks.map((item) => (
           <div
             key={item.id}
-            className="bento-subtile flex items-center justify-between gap-3 p-3 transition-colors hover:bg-[var(--glass-bg-hover)] hover:border-brand-border"
+            className="gd-panel-subtle flex items-center justify-between gap-3 p-3 transition-colors hover:bg-[var(--gd-raised)]"
           >
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-content-primary">{item.name}</p>
+              <p className="truncate text-xs font-bold text-content-primary">{item.name}</p>
               <p className="text-[11px] text-content-muted">{item.subtitle}</p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
@@ -68,7 +72,7 @@ function MarketIndicesBanner({ stocks, liveQuotesMap, overview, isLoading }) {
               ) : null}
               {item.level !== null ? (
                 <div className="text-right tabular-nums">
-                  <span className="font-display text-base font-bold text-content-primary text-glow-violet">
+                  <span className="text-base font-extrabold text-content-primary">
                     {Number(item.level).toLocaleString('en-US', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
@@ -86,8 +90,8 @@ function MarketIndicesBanner({ stocks, liveQuotesMap, overview, isLoading }) {
             </div>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -101,20 +105,15 @@ const MOVER_SEGMENT_ITEMS = MOVER_TABS.map((t) => ({ value: t.key, label: t.labe
 
 function MoversStrip({ movers, moverType, onToggleType }) {
   return (
-    <Card className="col-span-12 xl:col-span-7 flex flex-col">
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {moverType === 'active' ? (
-              <Flame className="h-4 w-4 text-warn" aria-hidden="true" />
-            ) : (
-              <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" />
-            )}
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Market Movers
-            </CardTitle>
-          </div>
-
+    <GlassPanel
+      title="Market Movers"
+      action={
+        <div className="flex items-center gap-2">
+          {moverType === 'active' ? (
+            <Flame className="h-4 w-4 text-warn" aria-hidden="true" />
+          ) : (
+            <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" />
+          )}
           <RubberSegment
             aria-label="Market mover tabs"
             items={MOVER_SEGMENT_ITEMS}
@@ -126,10 +125,12 @@ function MoversStrip({ movers, moverType, onToggleType }) {
             equalSlots={false}
           />
         </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-3 flex-1">
+      }
+      className="col-span-12 xl:col-span-7 flex flex-col"
+    >
+      <div className="flex-1">
         {movers.length === 0 ? (
-          <p className="text-center text-xs text-content-muted py-4">
+          <p className="py-4 text-center text-xs text-content-muted">
             Mover data is currently unavailable.
           </p>
         ) : (
@@ -138,18 +139,18 @@ function MoversStrip({ movers, moverType, onToggleType }) {
               <Link
                 key={m.symbol}
                 to={`/stocks/${m.symbol}`}
-                className="bento-subtile group p-3.5 transition-all hover:bg-[var(--glass-bg-hover)] hover:border-[var(--glass-border-hover)] hover:shadow-violet flex flex-col justify-between gap-2"
+                className="gd-panel-subtle group flex flex-col justify-between gap-2 p-3.5 transition-colors hover:bg-[var(--gd-raised)]"
               >
                 <div className="flex items-center justify-between gap-2 tabular-nums">
-                  <span className="font-display text-sm font-bold tracking-tight text-content-primary group-hover:text-brand">
+                  <span className="text-sm font-extrabold tracking-tight text-content-primary group-hover:text-brand">
                     {m.symbol}
                   </span>
-                  <span className="font-display text-sm font-bold text-content-primary">
+                  <span className="text-sm font-bold text-content-primary">
                     {formatMoneyDisplay(m.quote?.price, 2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-content-muted truncate max-w-[95px]">
+                  <span className="max-w-[95px] truncate text-[11px] text-content-muted">
                     {m.name}
                   </span>
                   <PriceChange value={m.quote?.change} percent={m.quote?.changePercent} size="xs" />
@@ -158,8 +159,8 @@ function MoversStrip({ movers, moverType, onToggleType }) {
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -176,71 +177,65 @@ function ScreenerFiltersBar({
   onChangeBandChange,
 }) {
   return (
-    <div className="liquid-glass grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-card p-4">
-      <div className="relative lg:col-span-2">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-content-muted"
-          aria-hidden="true"
+    <GlassPanel className="!p-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="lg:col-span-2">
+          <GlassInput
+            type="text"
+            icon={Search}
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search symbol or company..."
+            aria-label="Search symbol or company"
+          />
+        </div>
+
+        <GlassSelect
+          aria-label="Filter by sector"
+          value={sector}
+          onChange={(e) => onSectorChange(e.target.value)}
+          options={[
+            { value: '', label: 'All Sectors' },
+            ...SECTORS.map((s) => ({ value: s, label: s })),
+          ]}
         />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search symbol or company..."
-          aria-label="Search symbol or company"
-          className="w-full rounded-control liquid-glass-subtle pl-9 pr-3 py-2 text-xs text-content-primary placeholder:text-content-muted focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+
+        <GlassSelect
+          aria-label="Filter by exchange"
+          value={exchange}
+          onChange={(e) => onExchangeChange(e.target.value)}
+          options={[
+            { value: '', label: 'All Exchanges' },
+            { value: 'NASDAQ', label: 'NASDAQ' },
+            { value: 'NYSE', label: 'NYSE' },
+            { value: 'NSE', label: 'NSE' },
+          ]}
+        />
+
+        <GlassSelect
+          aria-label="Filter by price range"
+          value={priceBand}
+          onChange={(e) => onPriceBandChange(e.target.value)}
+          options={[
+            { value: '', label: 'All Prices' },
+            { value: 'under150', label: 'Under $150' },
+            { value: '150to350', label: '$150 – $350' },
+            { value: 'over350', label: 'Over $350' },
+          ]}
+        />
+
+        <GlassSelect
+          aria-label="Filter by daily change"
+          value={changeBand}
+          onChange={(e) => onChangeBandChange(e.target.value)}
+          options={[
+            { value: '', label: 'All Moves' },
+            { value: 'up', label: 'Gainers (> 0%)' },
+            { value: 'down', label: 'Losers (< 0%)' },
+          ]}
         />
       </div>
-
-      <select
-        aria-label="Filter by sector"
-        value={sector}
-        onChange={(e) => onSectorChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-3 py-2 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
-      >
-        <option value="">All Sectors</option>
-        {SECTORS.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
-
-      <select
-        aria-label="Filter by exchange"
-        value={exchange}
-        onChange={(e) => onExchangeChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-3 py-2 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
-      >
-        <option value="">All Exchanges</option>
-        <option value="NASDAQ">NASDAQ</option>
-        <option value="NYSE">NYSE</option>
-        <option value="NSE">NSE</option>
-      </select>
-
-      <select
-        aria-label="Filter by price range"
-        value={priceBand}
-        onChange={(e) => onPriceBandChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-3 py-2 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
-      >
-        <option value="">All Prices</option>
-        <option value="under150">Under $150</option>
-        <option value="150to350">$150 – $350</option>
-        <option value="over350">Over $350</option>
-      </select>
-
-      <select
-        aria-label="Filter by daily change"
-        value={changeBand}
-        onChange={(e) => onChangeBandChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-3 py-2 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
-      >
-        <option value="">All Moves</option>
-        <option value="up">Gainers (&gt; 0%)</option>
-        <option value="down">Losers (&lt; 0%)</option>
-      </select>
-    </div>
+    </GlassPanel>
   );
 }
 
@@ -302,22 +297,22 @@ function StockCatalogResults({
             stocks)
           </span>
           <div className="flex gap-2">
-            <button
-              type="button"
+            <GlassButton
+              variant="secondary"
+              size="sm"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
             >
               Previous
-            </button>
-            <button
-              type="button"
+            </GlassButton>
+            <GlassButton
+              variant="secondary"
+              size="sm"
               disabled={page >= meta.totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
             >
               Next
-            </button>
+            </GlassButton>
           </div>
         </div>
       ) : null}
@@ -423,19 +418,11 @@ export default function MarketPage() {
 
   return (
     <div className="space-y-6 animate-page-enter">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-            US <span className="text-royal-gradient">Markets</span>
-          </h1>
-          <p className="mt-1 text-xs text-content-muted">
-            US equities (USD) • {marketStatus.label}
-          </p>
-        </div>
-        <Badge variant="purple" size="sm">
-          Simulated USD Feed
-        </Badge>
-      </div>
+      <PageHeader
+        title="US Markets"
+        subtitle={`US equities (USD) • ${marketStatus.label}`}
+        actions={<StatusBadge status="SIMULATED">Simulated USD Feed</StatusBadge>}
+      />
 
       <div className="bento-grid items-stretch">
         <MarketIndicesBanner

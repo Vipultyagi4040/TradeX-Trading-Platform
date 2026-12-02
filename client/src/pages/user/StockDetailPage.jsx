@@ -16,9 +16,7 @@ import { ErrorState, SkeletonRows } from '../../components/FeedbackStates.jsx';
 import { PriceBadge } from '../../components/PriceBadge.jsx';
 import { PriceChange } from '../../components/PriceChange.jsx';
 import { TradeTicket } from '../../components/TradeTicket.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
-import { Modal } from '../../components/ui/Modal.jsx';
+import { GlassButton, GlassPanel, Modal, StatusBadge } from '../../components/ui/index.js';
 import { selectLiveQuote } from '../../features/realtime/realtimeSlice.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { extractErrorMessage, formatMoneyDisplay } from '../../lib/formatters.js';
@@ -60,19 +58,19 @@ function DayRangeBar({ low, high, current, label }) {
     : 50;
 
   return (
-    <div className="mt-4 rounded-xl liquid-glass-subtle p-3.5 tabular-nums">
-      <div className="flex items-center justify-between text-[11px] text-content-muted mb-2">
+    <div className="gd-panel-subtle mt-4 p-3.5 tabular-nums">
+      <div className="mb-2 flex items-center justify-between text-[11px] text-content-muted">
         <span>Low: {formatMoneyDisplay(lowNum, 2)}</span>
         <span className="font-semibold text-content-secondary">{label}</span>
         <span>High: {formatMoneyDisplay(highNum, 2)}</span>
       </div>
-      <div className="relative h-2 w-full rounded-full bg-app-subtle">
+      <div className="relative h-2 w-full rounded-full bg-[var(--gd-track)]">
         <div
           className="h-full rounded-full bg-gradient-to-r from-loss via-warn to-gain"
           style={{ width: `${pct}%` }}
         />
         <span
-          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full border-2 border-app-surface bg-brand shadow"
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-app-surface bg-brand shadow"
           style={{ left: `${pct}%` }}
           aria-hidden="true"
         />
@@ -108,34 +106,27 @@ function StockStatisticsCard({ quote, profile }) {
   const bounds = resolveRangeBounds(quote);
 
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between">
-          <CardTitle as="h2" className="text-sm font-semibold text-content-primary">
-            Key Statistics
-          </CardTitle>
-          <span className="text-[11px] font-medium text-content-muted">USD</span>
-        </div>
-      </CardHeader>
-      <CardContent className="p-5 pt-3">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="bento-subtile p-3">
-              <p className="text-[11px] font-medium text-content-muted">{s.label}</p>
-              <p className="mt-1 text-sm font-semibold text-content-primary tabular-nums">
-                {s.value}
-              </p>
-            </div>
-          ))}
-        </div>
-        <DayRangeBar
-          low={bounds.low}
-          high={bounds.high}
-          current={bounds.current}
-          label={bounds.label}
-        />
-      </CardContent>
-    </Card>
+    <GlassPanel
+      title="Key Statistics"
+      action={<span className="text-[11px] font-bold text-content-muted">USD</span>}
+    >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="gd-panel-subtle p-3">
+            <p className="text-[11px] font-medium text-content-muted">{s.label}</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-content-primary">
+              {s.value}
+            </p>
+          </div>
+        ))}
+      </div>
+      <DayRangeBar
+        low={bounds.low}
+        high={bounds.high}
+        current={bounds.current}
+        label={bounds.label}
+      />
+    </GlassPanel>
   );
 }
 
@@ -153,122 +144,104 @@ function UserPositionSnapshot({ symbol }) {
   const pnlPct = position.unrealizedPnlPct;
 
   return (
-    <Card className="border-brand-border">
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <CardTitle as="h3" className="text-xs font-bold uppercase tracking-wider text-brand">
-            Your {symbol} Position
-          </CardTitle>
-          <Badge variant="brand" size="xs">
-            Holding
-          </Badge>
+    <GlassPanel
+      title={`Your ${symbol} Position`}
+      action={<StatusBadge status="ACTIVE">Holding</StatusBadge>}
+    >
+      <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
+        <div className="gd-panel-subtle p-3">
+          <p className="text-[11px] text-content-muted">Shares Held</p>
+          <p className="mt-1 text-sm font-bold text-content-primary">
+            {Number(position.quantity).toLocaleString('en-US')}
+          </p>
+          {Number(position.lockedQuantity) > 0 ? (
+            <p className="mt-0.5 text-[10px] text-content-muted">
+              {position.lockedQuantity} locked in orders
+            </p>
+          ) : null}
         </div>
-      </CardHeader>
-      <CardContent className="p-5 pt-3">
-        <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
-          <div className="bento-subtile p-3">
-            <p className="text-content-muted text-[11px]">Shares Held</p>
-            <p className="mt-1 text-sm font-bold text-content-primary">
-              {Number(position.quantity).toLocaleString('en-US')}
-            </p>
-            {Number(position.lockedQuantity) > 0 ? (
-              <p className="mt-0.5 text-[10px] text-content-muted">
-                {position.lockedQuantity} locked in orders
-              </p>
-            ) : null}
-          </div>
-          <div className="bento-subtile p-3">
-            <p className="text-content-muted text-[11px]">Average Cost</p>
-            <p className="mt-1 text-sm font-semibold text-content-primary">
-              {formatMoneyDisplay(avgCost, 2)}
-            </p>
-          </div>
-          <div className="bento-subtile p-3">
-            <p className="text-content-muted text-[11px]">Market Value</p>
-            <p className="mt-1 text-sm font-bold text-content-primary">
-              {formatMoneyDisplay(totalValue, 2)}
-            </p>
-          </div>
-          <div className="bento-subtile p-3">
-            <p className="text-content-muted text-[11px]">Unrealized P/L</p>
-            <div className="mt-1">
-              <PriceChange value={pnl} percent={pnlPct} size="sm" />
-            </div>
+        <div className="gd-panel-subtle p-3">
+          <p className="text-[11px] text-content-muted">Average Cost</p>
+          <p className="mt-1 text-sm font-semibold text-content-primary">
+            {formatMoneyDisplay(avgCost, 2)}
+          </p>
+        </div>
+        <div className="gd-panel-subtle p-3">
+          <p className="text-[11px] text-content-muted">Market Value</p>
+          <p className="mt-1 text-sm font-bold text-content-primary">
+            {formatMoneyDisplay(totalValue, 2)}
+          </p>
+        </div>
+        <div className="gd-panel-subtle p-3">
+          <p className="text-[11px] text-content-muted">Unrealized P/L</p>
+          <div className="mt-1">
+            <PriceChange value={pnl} percent={pnlPct} size="sm" />
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
 function CompanyProfileCard({ stock, profile }) {
   if (!profile) return null;
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-brand" aria-hidden="true" />
-          <CardTitle as="h2" className="text-sm font-semibold text-content-primary">
-            About {stock?.name || stock?.symbol}
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="p-5 pt-3 space-y-3">
+    <GlassPanel
+      title={`About ${stock?.name || stock?.symbol}`}
+      action={<Building2 className="h-4 w-4 text-brand" aria-hidden="true" />}
+    >
+      <div className="space-y-3">
         <dl className="grid gap-3 text-xs sm:grid-cols-3">
-          <div className="bento-subtile p-3">
-            <dt className="text-content-muted text-[11px]">Exchange</dt>
-            <dd className="font-semibold text-content-primary mt-0.5">
+          <div className="gd-panel-subtle p-3">
+            <dt className="text-[11px] text-content-muted">Exchange</dt>
+            <dd className="mt-0.5 font-semibold text-content-primary">
               {profile.exchange || stock?.exchange || 'NASDAQ'}
             </dd>
           </div>
-          <div className="bento-subtile p-3">
-            <dt className="text-content-muted text-[11px]">Sector</dt>
-            <dd className="font-semibold text-content-primary mt-0.5">
+          <div className="gd-panel-subtle p-3">
+            <dt className="text-[11px] text-content-muted">Sector</dt>
+            <dd className="mt-0.5 font-semibold text-content-primary">
               {profile.sector || stock?.sector || 'Unavailable'}
             </dd>
           </div>
-          <div className="bento-subtile p-3">
-            <dt className="text-content-muted text-[11px]">Industry</dt>
-            <dd className="font-semibold text-content-primary mt-0.5">
+          <div className="gd-panel-subtle p-3">
+            <dt className="text-[11px] text-content-muted">Industry</dt>
+            <dd className="mt-0.5 font-semibold text-content-primary">
               {profile.industry || stock?.industry || 'Unavailable'}
             </dd>
           </div>
         </dl>
         {profile.description ? (
-          <p className="text-xs leading-relaxed text-content-secondary border-t border-border-subtle pt-3">
+          <p className="border-t border-border-subtle pt-3 text-xs leading-relaxed text-content-secondary">
             {profile.description}
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
 function WatchlistToggleButton({ isWatched, onToggleWatchlist }) {
   return (
-    <button
-      type="button"
+    <GlassButton
+      variant={isWatched ? 'primary' : 'secondary'}
+      size="sm"
       onClick={onToggleWatchlist}
       aria-pressed={isWatched}
-      className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors select-none ${
-        isWatched
-          ? 'border-warn-border bg-warn-surface text-warn-text'
-          : 'liquid-glass-subtle text-content-primary hover:border-border-strong'
-      }`}
     >
       <Star
-        className={`h-4 w-4 ${isWatched ? 'fill-warn text-warn' : 'text-content-muted'}`}
+        className={`h-3.5 w-3.5 ${isWatched ? 'fill-warn text-warn' : ''}`}
         aria-hidden="true"
       />
       <span>{isWatched ? 'Watchlisted' : 'Watchlist'}</span>
-    </button>
+    </GlassButton>
   );
 }
 
 function StockHeaderQuoteRow({ quote, marketStatus }) {
   return (
     <div className="flex flex-wrap items-center gap-3 pt-1">
-      <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet tabular-nums">
+      <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-content-primary tabular-nums">
         {formatMoneyDisplay(quote?.price, 2)}
       </span>
       <PriceChange value={quote?.change} percent={quote?.changePercent} size="lg" />
@@ -285,27 +258,23 @@ function StockHeaderQuoteRow({ quote, marketStatus }) {
 function StockHeaderTitleBar({ symbolLabel, stock, exchangeLabel, halted }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      <Link
-        to="/market"
-        className="inline-flex items-center gap-1 rounded-full liquid-glass-subtle px-3 py-1 text-xs text-content-secondary hover:text-content-primary transition-colors"
-      >
+      <Link to="/market" className="gd-secondary !min-h-[30px] !px-3 !py-1 !text-xs">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Markets</span>
       </Link>
-      <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-content-primary">
         {symbolLabel}
       </h1>
-      <span className="text-sm font-medium text-content-secondary">{stock?.name}</span>
+      <span className="text-sm font-semibold text-content-secondary">{stock?.name}</span>
       {exchangeLabel ? (
-        <Badge variant="neutral" size="xs">
+        <StatusBadge tone="ink" showDot={false}>
           {exchangeLabel}
-        </Badge>
+        </StatusBadge>
       ) : null}
       {halted ? (
-        <Badge variant="loss" size="xs">
-          <ShieldAlert className="h-3 w-3 mr-1" aria-hidden="true" />
-          Trading Halted
-        </Badge>
+        <StatusBadge status="HALTED" tone="coral">
+          <ShieldAlert className="h-3 w-3 mr-1" aria-hidden="true" /> Trading Halted
+        </StatusBadge>
       ) : null}
     </div>
   );
@@ -326,7 +295,10 @@ function StockHeader({
   const symbolLabel = stock?.symbol || '';
 
   return (
-    <Card variant="hero" className="p-5 sm:p-6 flex flex-wrap items-start justify-between gap-4">
+    <GlassPanel
+      variant="hero"
+      className="flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6"
+    >
       <div className="space-y-1.5">
         <StockHeaderTitleBar
           symbolLabel={symbolLabel}
@@ -338,23 +310,25 @@ function StockHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
+        <GlassButton
+          variant="buy"
+          size="sm"
           onClick={() => onQuickSide('BUY')}
-          className="hidden xl:inline-flex royal-btn-primary bg-brand px-4 py-2 text-xs font-bold text-white shadow-sm transition-all"
+          className="hidden xl:inline-flex"
         >
           Buy {symbolLabel}
-        </button>
-        <button
-          type="button"
+        </GlassButton>
+        <GlassButton
+          variant="sell"
+          size="sm"
           onClick={() => onQuickSide('SELL')}
-          className="hidden xl:inline-flex royal-btn-danger-pill bg-loss px-4 py-2 text-xs font-bold text-white shadow-sm transition-all"
+          className="hidden xl:inline-flex"
         >
           Sell {symbolLabel}
-        </button>
+        </GlassButton>
         <WatchlistToggleButton isWatched={isWatched} onToggleWatchlist={onToggleWatchlist} />
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -387,7 +361,7 @@ function StockDetailBody({
           />
         </Suspense>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-12 items-stretch">
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-12">
           <div className="md:col-span-7">
             <StockStatisticsCard quote={quote} profile={profile} />
           </div>
@@ -399,7 +373,7 @@ function StockDetailBody({
 
       <div
         id="stock-trade-ticket"
-        className="col-span-12 xl:col-span-4 space-y-5 xl:sticky xl:top-20"
+        className="col-span-12 xl:col-span-4 space-y-5 xl:sticky xl:top-6"
       >
         <div className="hidden xl:block">
           <TradeTicket
@@ -419,28 +393,18 @@ function StockDetailBody({
 
 function MobileTradeBar({ symbol, halted, onOpenSide }) {
   return (
-    <div className="liquid-glass-chrome fixed bottom-[74px] left-3 right-3 z-20 flex items-center justify-between gap-2 rounded-xl border border-border-strong p-2.5 shadow-xl xl:hidden">
-      <div className="pl-2 min-w-0">
-        <p className="text-xs font-bold text-content-primary truncate">Trade {symbol}</p>
+    <div className="gd-panel fixed bottom-[74px] left-3 right-3 z-20 flex items-center justify-between gap-2 !bg-[var(--gd-surface)] p-2.5 shadow-xl xl:hidden">
+      <div className="min-w-0 pl-2">
+        <p className="truncate text-xs font-bold text-content-primary">Trade {symbol}</p>
         <p className="text-[11px] text-content-muted">Simulated USD order</p>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          disabled={halted}
-          onClick={() => onOpenSide('BUY')}
-          className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50"
-        >
+      <div className="flex shrink-0 items-center gap-2">
+        <GlassButton variant="buy" size="xs" disabled={halted} onClick={() => onOpenSide('BUY')}>
           Buy
-        </button>
-        <button
-          type="button"
-          disabled={halted}
-          onClick={() => onOpenSide('SELL')}
-          className="rounded-xl bg-loss px-4 py-2 text-xs font-bold text-white shadow-sm disabled:opacity-50"
-        >
+        </GlassButton>
+        <GlassButton variant="sell" size="xs" disabled={halted} onClick={() => onOpenSide('SELL')}>
           Sell
-        </button>
+        </GlassButton>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ export { CommandPalette } from './CommandPalette.jsx';
 export { Tooltip } from './Tooltip.jsx';
 export { StatCard } from './StatCard.jsx';
 export { RubberSegment } from './RubberSegment.jsx';
+export { AnimatedNumber } from './AnimatedNumber.jsx';
 export { GlassyDashboard } from './glassy-dashboard.jsx';
 export { GlassyDashboardDemo } from './GlassyDashboardDemo.jsx';
 export { GlassPanel } from './GlassPanel.jsx';

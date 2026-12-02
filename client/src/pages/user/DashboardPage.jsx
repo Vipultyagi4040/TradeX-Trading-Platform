@@ -34,12 +34,15 @@ import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackS
 import { PortfolioValueChart } from '../../components/PortfolioValueChart.jsx';
 import { PriceBadge } from '../../components/PriceBadge.jsx';
 import { PriceChange } from '../../components/PriceChange.jsx';
-import { AnimatedNumber } from '../../components/ui/AnimatedNumber.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Button } from '../../components/ui/Button.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
-import { RubberSegment } from '../../components/ui/RubberSegment.jsx';
-import { Sparkline } from '../../components/ui/Sparkline.jsx';
+import {
+  AnimatedNumber,
+  GlassButton,
+  GlassPanel,
+  PageHeader,
+  RubberSegment,
+  Sparkline,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { selectLiveQuotesMap } from '../../features/realtime/realtimeSlice.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import {
@@ -68,17 +71,17 @@ function HeroAccountBentoTile({ summary, marketStatus }) {
   } = summary || {};
 
   return (
-    <Card
+    <GlassPanel
       variant="hero"
       aria-label="Account summary metrics"
       className="order-1 xl:order-2 col-span-12 xl:col-span-6 p-6 sm:p-7 flex flex-col justify-between gap-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-brand-border bg-brand-surface text-brand">
-            <Wallet className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-content-secondary">
+        <div className="flex items-center gap-2.5">
+          <span className="gd-list-icon text-brand" aria-hidden="true">
+            <Wallet />
+          </span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-content-secondary">
             Account Value
           </span>
         </div>
@@ -90,27 +93,27 @@ function HeroAccountBentoTile({ summary, marketStatus }) {
         />
       </div>
 
-      <div className="text-center py-1 sm:py-2">
-        <p className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-content-primary text-glow-violet tabular-nums">
+      <div className="py-1 text-center sm:py-2">
+        <p className="text-4xl sm:text-5xl font-extrabold tracking-tight text-content-primary tabular-nums">
           <AnimatedNumber value={totalValue} format={(v) => formatMoneyDisplay(v, 2)} />
         </p>
         <p className="mt-2 text-xs text-content-muted tabular-nums">
           Invested in equities:{' '}
-          <span className="font-medium text-content-secondary">
+          <span className="font-semibold text-content-secondary">
             {formatMoneyDisplay(invested ?? 0, 2)}
           </span>
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="bento-subtile p-3.5 sm:p-4">
+        <div className="gd-panel-subtle p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] font-medium text-content-muted">Buying Power</span>
-            <Badge variant="neutral" size="xs">
+            <StatusBadge tone="ink" showDot={false}>
               USD
-            </Badge>
+            </StatusBadge>
           </div>
-          <p className="mt-1.5 font-display text-xl font-bold text-content-primary text-glow-violet tabular-nums">
+          <p className="mt-1.5 text-xl font-extrabold text-content-primary tabular-nums">
             <AnimatedNumber value={availableCash} format={(v) => formatMoneyDisplay(v, 2)} />
           </p>
           <p className="mt-0.5 text-[11px] text-content-muted tabular-nums">
@@ -118,7 +121,7 @@ function HeroAccountBentoTile({ summary, marketStatus }) {
           </p>
         </div>
 
-        <div className="bento-subtile p-3.5 sm:p-4">
+        <div className="gd-panel-subtle p-3.5 sm:p-4">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] font-medium text-content-muted">Total Return</span>
             <Briefcase className="h-3.5 w-3.5 text-content-muted" aria-hidden="true" />
@@ -131,7 +134,7 @@ function HeroAccountBentoTile({ summary, marketStatus }) {
           </p>
         </div>
 
-        <div className="bento-subtile px-4 py-3 sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="gd-panel-subtle flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:col-span-2">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 text-[11px] font-medium text-content-muted">
               <Clock className="h-3.5 w-3.5 text-content-muted" aria-hidden="true" />
@@ -148,7 +151,7 @@ function HeroAccountBentoTile({ summary, marketStatus }) {
           <span className="text-[11px] text-content-muted">vs previous close</span>
         </div>
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -156,32 +159,25 @@ function UsMarketBenchmarksTile({ catalogStocks, liveQuotesMap, overview, isLoad
   const benchmarks = computeUsBenchmarks(catalogStocks, liveQuotesMap, overview);
 
   return (
-    <Card
+    <GlassPanel
       aria-label="US market index proxies"
+      title="US Market Proxies"
+      action={
+        <StatusBadge status="SIMULATED" tone="ochre">
+          SIMULATED
+        </StatusBadge>
+      }
       className="order-2 xl:order-1 col-span-12 md:col-span-6 xl:col-span-3 flex flex-col"
     >
-      <CardHeader className="py-3.5 px-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" />
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              US Market Proxies
-            </CardTitle>
-          </div>
-          <Badge variant="purple" size="xs">
-            SIMULATED
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-3.5 pt-2.5 space-y-2 flex-1 flex flex-col justify-center">
+      <div className="space-y-2.5 flex-1 flex flex-col justify-center">
         {benchmarks.map((idx) => (
           <Link
             key={idx.id}
             to="/market"
-            className="bento-subtile group flex items-center justify-between gap-2.5 p-2.5 transition-colors hover:bg-[var(--glass-bg-hover)] hover:border-brand-border"
+            className="gd-panel-subtle group flex items-center justify-between gap-2.5 p-2.5 transition-colors hover:bg-[var(--gd-raised)]"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-content-primary group-hover:text-brand transition-colors">
+              <p className="truncate text-xs font-bold text-content-primary group-hover:text-brand transition-colors">
                 {idx.name}
               </p>
               <p className="truncate text-[11px] text-content-muted">{idx.subtitle}</p>
@@ -211,8 +207,8 @@ function UsMarketBenchmarksTile({ catalogStocks, liveQuotesMap, overview, isLoad
             </div>
           </Link>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -220,14 +216,13 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
   const watchedSet = new Set((watchlist || []).map((w) => w.symbol));
 
   return (
-    <Card className="border-brand-border p-5 sm:p-6">
+    <GlassPanel>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-surface px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-            <Rocket className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ready to trade</span>
-          </div>
-          <h2 className="font-display text-base sm:text-lg font-bold text-content-primary">
+          <StatusBadge status="ACTIVE">
+            <Rocket className="h-3 w-3" aria-hidden="true" /> Ready to trade
+          </StatusBadge>
+          <h2 className="text-base sm:text-lg font-extrabold text-content-primary">
             Buy your first US stock
           </h2>
           <p className="max-w-xl text-xs text-content-secondary leading-relaxed">
@@ -235,23 +230,21 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
             open the terminal to place your first market or limit order.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Link to="/market">
-            <Button variant="primary" size="sm" leftIcon={Compass}>
-              Buy your first stock
-            </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link to="/market" className="gd-primary">
+            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Buy your first stock</span>
           </Link>
-          <Link to="/terminal">
-            <Button variant="secondary" size="sm" leftIcon={Activity}>
-              Open Terminal
-            </Button>
+          <Link to="/terminal" className="gd-secondary">
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Open Terminal</span>
           </Link>
         </div>
       </div>
 
       {suggestedStocks.length > 0 ? (
         <div className="mt-5 border-t border-border-subtle pt-4">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-content-muted">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-content-muted">
             Popular US Stocks
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -260,7 +253,7 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
               return (
                 <div
                   key={stock.symbol}
-                  className="bento-subtile flex flex-col justify-between gap-2.5 p-3.5"
+                  className="gd-panel-subtle flex flex-col justify-between gap-2.5 p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -272,20 +265,20 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
                       </Link>
                       <p className="truncate text-[11px] text-content-muted">{stock.name}</p>
                     </div>
-                    <button
-                      type="button"
+                    <GlassButton
+                      variant="secondary"
+                      size="xs"
                       disabled={isWatched}
                       onClick={() => onAddWatchlist(stock.symbol)}
                       aria-label={
                         isWatched ? `${stock.symbol} in watchlist` : `Watch ${stock.symbol}`
                       }
-                      className="royal-btn-secondary px-2.5 py-1 text-[10px] font-semibold text-content-secondary hover:text-content-primary disabled:opacity-60"
                     >
                       {isWatched ? 'Watched' : '+ Watch'}
-                    </button>
+                    </GlassButton>
                   </div>
                   <div className="flex items-baseline justify-between gap-2 tabular-nums">
-                    <span className="font-display text-sm font-bold text-content-primary">
+                    <span className="text-sm font-bold text-content-primary">
                       {stock.quote?.price
                         ? formatMoneyDisplay(stock.quote.price, 2)
                         : 'Quote pending'}
@@ -299,9 +292,9 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
                   </div>
                   <Link
                     to={`/stocks/${stock.symbol}`}
-                    className="royal-btn-primary inline-flex items-center justify-center py-1.5 text-[11px] font-semibold text-white"
+                    className="gd-primary !min-h-[34px] text-[11px]"
                   >
-                    View & Trade
+                    View &amp; Trade
                   </Link>
                 </div>
               );
@@ -309,81 +302,72 @@ function OnboardingStarterCard({ suggestedStocks, watchlist, onAddWatchlist }) {
           </div>
         </div>
       ) : null}
-    </Card>
+    </GlassPanel>
   );
 }
 
 function TopHoldingsCard({ holdings, onBrowseMarket }) {
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 text-brand" aria-hidden="true" />
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Holdings
-            </CardTitle>
-          </div>
-          <Link
-            to="/portfolio"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-          >
-            <span>Portfolio</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {holdings.length === 0 ? (
-          <div className="p-5">
-            <EmptyState
-              title="No stock holdings yet"
-              description="Buy shares from the Markets page or Terminal to track holdings and P/L here."
-              action={
-                <Button variant="secondary" size="sm" onClick={onBrowseMarket}>
-                  Browse Markets
-                </Button>
-              }
-            />
-          </div>
-        ) : (
-          <ul className="divide-y divide-border-subtle text-xs">
-            {holdings.slice(0, 5).map((h) => {
-              const trendData = [Number(h.avgCost || h.lastPrice || 0), Number(h.lastPrice || 0)];
-              return (
-                <li
-                  key={h.symbol}
-                  className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--glass-bg-hover)] transition-colors"
-                >
-                  <div className="min-w-0">
-                    <Link
-                      to={`/stocks/${h.symbol}`}
-                      className="text-sm font-bold text-content-primary hover:text-brand"
-                    >
-                      {h.symbol}
-                    </Link>
-                    <p className="text-[11px] text-content-muted tabular-nums">
-                      {Number(h.quantity).toLocaleString('en-US')} shares
-                    </p>
-                  </div>
+    <GlassPanel
+      title="Holdings"
+      subtitle="Top paper equity positions"
+      action={
+        <Link
+          to="/portfolio"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
+        >
+          <span>Portfolio</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      }
+    >
+      {holdings.length === 0 ? (
+        <EmptyState
+          title="No stock holdings yet"
+          description="Buy shares from the Markets page or Terminal to track holdings and P/L here."
+          action={
+            <GlassButton variant="secondary" size="sm" onClick={onBrowseMarket}>
+              Browse Markets
+            </GlassButton>
+          }
+        />
+      ) : (
+        <ul className="divide-y divide-border-subtle text-xs">
+          {holdings.slice(0, 5).map((h) => {
+            const trendData = [Number(h.avgCost || h.lastPrice || 0), Number(h.lastPrice || 0)];
+            return (
+              <li
+                key={h.symbol}
+                className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-[var(--gd-inner)] px-2 rounded-lg"
+              >
+                <div className="min-w-0">
+                  <Link
+                    to={`/stocks/${h.symbol}`}
+                    className="text-sm font-bold text-content-primary hover:text-brand"
+                  >
+                    {h.symbol}
+                  </Link>
+                  <p className="text-[11px] text-content-muted tabular-nums">
+                    {Number(h.quantity).toLocaleString('en-US')} shares
+                  </p>
+                </div>
 
-                  <div className="hidden sm:block">
-                    <Sparkline data={trendData} width={68} height={20} />
-                  </div>
+                <div className="hidden sm:block">
+                  <Sparkline data={trendData} width={68} height={20} />
+                </div>
 
-                  <div className="text-right tabular-nums shrink-0">
-                    <p className="text-sm font-bold text-content-primary">
-                      {formatMoneyDisplay(h.marketValue, 2)}
-                    </p>
-                    <PriceChange value={h.unrealizedPnl} percent={h.unrealizedPnlPct} size="xs" />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                <div className="shrink-0 text-right tabular-nums">
+                  <p className="text-sm font-bold text-content-primary">
+                    {formatMoneyDisplay(h.marketValue, 2)}
+                  </p>
+                  <PriceChange value={h.unrealizedPnl} percent={h.unrealizedPnlPct} size="xs" />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </GlassPanel>
   );
 }
 
@@ -391,139 +375,125 @@ function DashboardWatchlistCard({ watchlist, suggestedStocks, onAddWatchlist, cl
   const popularSuggestions = suggestedStocks.slice(0, 3);
 
   return (
-    <Card className={className}>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Star className="h-4 w-4 text-warn fill-warn" aria-hidden="true" />
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Watchlist
-            </CardTitle>
-          </div>
-          <Link
-            to="/watchlist"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-          >
-            <span>Manage</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
+    <GlassPanel
+      title="Watchlist"
+      subtitle="Pinned simulated tickers"
+      action={
+        <Link
+          to="/watchlist"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
+        >
+          <Star className="h-3.5 w-3.5 text-warn fill-warn" aria-hidden="true" />
+          <span>Manage</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      }
+      className={className}
+    >
+      {watchlist.length === 0 ? (
+        <div className="space-y-3">
+          <p className="text-xs text-content-secondary">
+            Your watchlist is empty. Pin a stock to follow price changes right here.
+          </p>
+          {popularSuggestions.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {popularSuggestions.map((s) => (
+                <GlassButton
+                  key={s.symbol}
+                  variant="secondary"
+                  size="xs"
+                  leftIcon={Plus}
+                  onClick={() => onAddWatchlist(s.symbol)}
+                >
+                  {s.symbol}
+                </GlassButton>
+              ))}
+            </div>
+          ) : null}
         </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {watchlist.length === 0 ? (
-          <div className="p-5 space-y-3">
-            <p className="text-xs text-content-secondary">
-              Your watchlist is empty. Pin a stock to follow price changes right here.
-            </p>
-            {popularSuggestions.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {popularSuggestions.map((s) => (
-                  <button
-                    key={s.symbol}
-                    type="button"
-                    onClick={() => onAddWatchlist(s.symbol)}
-                    className="royal-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-content-primary"
-                  >
-                    <Plus className="h-3 w-3 text-brand" aria-hidden="true" />
-                    <span>{s.symbol}</span>
-                  </button>
-                ))}
+      ) : (
+        <ul className="divide-y divide-border-subtle text-xs">
+          {watchlist.slice(0, 5).map((w) => (
+            <li
+              key={w.symbol}
+              className="flex items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--gd-inner)]"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <Link
+                  to={`/stocks/${w.symbol}`}
+                  className="text-sm font-bold text-content-primary hover:text-brand"
+                >
+                  {w.symbol}
+                </Link>
+                {w.quote ? (
+                  <PriceBadge source={w.quote.source} isStale={w.quote.isStale} compact />
+                ) : null}
               </div>
-            ) : null}
-          </div>
-        ) : (
-          <ul className="divide-y divide-border-subtle text-xs">
-            {watchlist.slice(0, 5).map((w) => (
-              <li
-                key={w.symbol}
-                className="flex items-center justify-between gap-2 px-5 py-3 hover:bg-[var(--glass-bg-hover)] transition-colors"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Link
-                    to={`/stocks/${w.symbol}`}
-                    className="text-sm font-bold text-content-primary hover:text-brand"
-                  >
-                    {w.symbol}
-                  </Link>
-                  {w.quote ? (
-                    <PriceBadge source={w.quote.source} isStale={w.quote.isStale} compact />
-                  ) : null}
+              <div className="flex shrink-0 items-center gap-2.5 tabular-nums">
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-content-primary">
+                    {w.quote?.price ? formatMoneyDisplay(w.quote.price, 2) : 'Unavailable'}
+                  </p>
+                  <PriceChange
+                    value={w.quote?.change}
+                    percent={w.quote?.changePercent}
+                    showValue={false}
+                    size="xs"
+                  />
                 </div>
-                <div className="flex items-center gap-2.5 tabular-nums shrink-0">
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-content-primary">
-                      {w.quote?.price ? formatMoneyDisplay(w.quote.price, 2) : 'Unavailable'}
-                    </p>
-                    <PriceChange
-                      value={w.quote?.change}
-                      percent={w.quote?.changePercent}
-                      showValue={false}
-                      size="xs"
-                    />
-                  </div>
-                  <Link
-                    to={`/terminal?symbol=${w.symbol}&side=BUY`}
-                    className="royal-btn-primary px-3 py-1 text-[11px] font-semibold text-white"
-                  >
-                    Trade
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                <Link
+                  to={`/terminal?symbol=${w.symbol}&side=BUY`}
+                  className="gd-primary !min-h-[30px] !px-3 !py-1 !text-[11px]"
+                >
+                  Trade
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </GlassPanel>
   );
 }
 
 function OpenOrdersCard({ openOrders }) {
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-brand" aria-hidden="true" />
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Open Orders
-            </CardTitle>
-          </div>
-          <Link
-            to="/orders"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-          >
-            <span>All orders</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {openOrders.length === 0 ? (
-          <p className="p-5 text-xs text-content-muted">No open limit orders queued.</p>
-        ) : (
-          <ul className="divide-y divide-border-subtle text-xs">
-            {openOrders.map((o) => (
-              <li
-                key={o._id}
-                className="flex items-center justify-between gap-2 px-5 py-3 hover:bg-[var(--glass-bg-hover)] transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <Badge variant={o.side === 'BUY' ? 'gain' : 'loss'} size="xs">
-                    {o.side}
-                  </Badge>
-                  <span className="font-semibold text-content-primary tabular-nums">
-                    {o.quantity} {o.symbol}
-                  </span>
-                </div>
-                <span className="text-content-secondary tabular-nums">
-                  Limit {formatMoneyDisplay(o.limitPrice, 2)} ({o.timeInForce})
+    <GlassPanel
+      title="Open Orders"
+      subtitle="Queued limit orders"
+      action={
+        <Link
+          to="/orders"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
+        >
+          <span>All orders</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      }
+    >
+      {openOrders.length === 0 ? (
+        <p className="text-xs text-content-muted">No open limit orders queued.</p>
+      ) : (
+        <ul className="divide-y divide-border-subtle text-xs">
+          {openOrders.map((o) => (
+            <li
+              key={o._id}
+              className="flex items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--gd-inner)]"
+            >
+              <div className="flex items-center gap-2">
+                <StatusBadge status={o.side}>{o.side}</StatusBadge>
+                <span className="font-semibold text-content-primary tabular-nums">
+                  {o.quantity} {o.symbol}
                 </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+              </div>
+              <span className="text-content-secondary tabular-nums">
+                Limit {formatMoneyDisplay(o.limitPrice, 2)} ({o.timeInForce})
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </GlassPanel>
   );
 }
 
@@ -545,19 +515,16 @@ function MoversTrendingCard({ overview }) {
   const items = lists[activeTab] || [];
 
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {activeTab === 'trending' ? (
-              <Flame className="h-4 w-4 text-warn" aria-hidden="true" />
-            ) : (
-              <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" />
-            )}
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Market Movers
-            </CardTitle>
-          </div>
+    <GlassPanel
+      title="Market Movers"
+      subtitle="Daily leaders and most active"
+      action={
+        <div className="flex items-center gap-2">
+          {activeTab === 'trending' ? (
+            <Flame className="h-4 w-4 text-warn" aria-hidden="true" />
+          ) : (
+            <TrendingUp className="h-4 w-4 text-brand" aria-hidden="true" />
+          )}
           <RubberSegment
             aria-label="Market mover categories"
             items={MOVER_SEGMENT_ITEMS}
@@ -569,125 +536,108 @@ function MoversTrendingCard({ overview }) {
             equalSlots={false}
           />
         </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {items.length === 0 ? (
-          <p className="p-5 text-xs text-content-muted">
-            Market movers data is not available right now.
-          </p>
-        ) : (
-          <ul className="divide-y divide-border-subtle text-xs">
-            {items.slice(0, 5).map((item) => (
-              <li
-                key={item.symbol}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-[var(--glass-bg-hover)] transition-colors"
-              >
-                <div className="min-w-0">
-                  <Link
-                    to={`/stocks/${item.symbol}`}
-                    className="text-sm font-bold text-content-primary hover:text-brand"
-                  >
-                    {item.symbol}
-                  </Link>
-                  <p className="truncate text-[11px] text-content-muted max-w-[170px]">
-                    {item.name}
+      }
+    >
+      {items.length === 0 ? (
+        <p className="text-xs text-content-muted">Market movers data is not available right now.</p>
+      ) : (
+        <ul className="divide-y divide-border-subtle text-xs">
+          {items.slice(0, 5).map((item) => (
+            <li
+              key={item.symbol}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--gd-inner)]"
+            >
+              <div className="min-w-0">
+                <Link
+                  to={`/stocks/${item.symbol}`}
+                  className="text-sm font-bold text-content-primary hover:text-brand"
+                >
+                  {item.symbol}
+                </Link>
+                <p className="max-w-[170px] truncate text-[11px] text-content-muted">{item.name}</p>
+              </div>
+              <div className="flex items-center gap-3 tabular-nums">
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-content-primary">
+                    {formatMoneyDisplay(item.quote?.price, 2)}
                   </p>
+                  <PriceChange
+                    value={item.quote?.change}
+                    percent={item.quote?.changePercent}
+                    size="xs"
+                  />
                 </div>
-                <div className="flex items-center gap-3 tabular-nums">
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-content-primary">
-                      {formatMoneyDisplay(item.quote?.price, 2)}
-                    </p>
-                    <PriceChange
-                      value={item.quote?.change}
-                      percent={item.quote?.changePercent}
-                      size="xs"
-                    />
-                  </div>
-                  <Link
-                    to={`/stocks/${item.symbol}`}
-                    className="royal-btn-secondary px-3 py-1 text-[11px] font-semibold text-content-primary"
-                  >
-                    Trade
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                <Link
+                  to={`/stocks/${item.symbol}`}
+                  className="gd-secondary !min-h-[30px] !px-3 !py-1 !text-[11px]"
+                >
+                  Trade
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </GlassPanel>
   );
 }
 
 function RecentTransactionsCard({ transactions }) {
   return (
-    <Card>
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-brand" aria-hidden="true" />
-            <CardTitle as="h2" className="font-display text-sm font-semibold text-content-primary">
-              Recent Activity
-            </CardTitle>
-          </div>
-          <Link
-            to="/history"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-          >
-            <span>History</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        {transactions.length === 0 ? (
-          <p className="p-5 text-xs text-content-muted">
-            Your cash ledger entries and fills will appear here.
-          </p>
-        ) : (
-          <ul className="divide-y divide-border-subtle text-xs">
-            {transactions.slice(0, 5).map((tx) => {
-              const isPos = Number(tx.amount || 0) > 0;
-              return (
-                <li
-                  key={tx._id}
-                  className="flex items-center justify-between gap-2 px-5 py-3 hover:bg-[var(--glass-bg-hover)] transition-colors"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <Badge
-                        variant={
-                          tx.type?.includes('BUY')
-                            ? 'loss'
-                            : tx.type?.includes('SELL') || tx.type?.includes('CREDIT')
-                              ? 'gain'
-                              : 'neutral'
-                        }
-                        size="xs"
-                      >
-                        {tx.type}
-                      </Badge>
-                      <span className="truncate text-[11px] text-content-muted">
-                        {formatTimestamp(tx.createdAt)}
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-content-secondary max-w-[240px]">
-                      {tx.description || 'Account ledger entry'}
-                    </p>
+    <GlassPanel
+      title="Recent Activity"
+      subtitle="Latest ledger entries and fills"
+      action={
+        <Link
+          to="/history"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
+        >
+          <History className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>History</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      }
+    >
+      {transactions.length === 0 ? (
+        <p className="text-xs text-content-muted">
+          Your cash ledger entries and fills will appear here.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border-subtle text-xs">
+          {transactions.slice(0, 5).map((tx) => {
+            const isPos = Number(tx.amount || 0) > 0;
+            const tone = tx.type?.includes('BUY')
+              ? 'coral'
+              : tx.type?.includes('SELL') || tx.type?.includes('CREDIT')
+                ? 'teal'
+                : 'ink';
+            return (
+              <li
+                key={tx._id}
+                className="flex items-center justify-between gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--gd-inner)]"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <StatusBadge tone={tone}>{tx.type}</StatusBadge>
+                    <span className="truncate text-[11px] text-content-muted">
+                      {formatTimestamp(tx.createdAt)}
+                    </span>
                   </div>
-                  <span
-                    className={`font-semibold tabular-nums shrink-0 ${isPos ? 'text-gain-text' : 'text-loss-text'}`}
-                  >
-                    {formatSignedMoney(tx.amount)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                  <p className="mt-1 max-w-[240px] truncate text-content-secondary">
+                    {tx.description || 'Account ledger entry'}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 font-bold tabular-nums ${isPos ? 'text-gain-text' : 'text-loss-text'}`}
+                >
+                  {formatSignedMoney(tx.amount)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </GlassPanel>
   );
 }
 
@@ -740,9 +690,7 @@ export default function DashboardPage() {
   if (summaryQ.isLoading) {
     return (
       <div className="space-y-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Portfolio <span className="text-royal-gradient">Dashboard</span>
-        </h1>
+        <PageHeader title="Portfolio Dashboard" subtitle="Loading simulated equity metrics..." />
         <SkeletonRows rows={5} label="Loading portfolio dashboard" />
       </div>
     );
@@ -751,9 +699,7 @@ export default function DashboardPage() {
   if (summaryQ.isError) {
     return (
       <div className="space-y-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Portfolio <span className="text-royal-gradient">Dashboard</span>
-        </h1>
+        <PageHeader title="Portfolio Dashboard" subtitle="Paper account summary" />
         <ErrorState message="Could not load portfolio summary." onRetry={summaryQ.refetch} />
       </div>
     );
@@ -769,36 +715,27 @@ export default function DashboardPage() {
   const catalogStocks = unwrapPayload(stocksQ, 'stocks', []);
   const transactions = unwrapPayload(transactionsQ, 'transactions', []);
   const marketStatus = extractMarketStatus(marketStatusQ.data);
-
   const suggestedStocks = resolveSuggestedStocks(catalogStocks, overview);
 
   return (
     <div className="space-y-6 animate-page-enter">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-            Portfolio <span className="text-royal-gradient">Dashboard</span>
-          </h1>
-          <p className="mt-1 text-xs text-content-muted">
-            Simulated paper portfolio • {marketStatus.label}
-          </p>
-        </div>
+      <PageHeader
+        title="Portfolio Dashboard"
+        subtitle={`Simulated paper portfolio • ${marketStatus.label}`}
+        actions={
+          <>
+            <Link to="/market" className="gd-secondary">
+              <Compass aria-hidden="true" />
+              <span>Explore Markets</span>
+            </Link>
+            <Link to="/terminal" className="gd-primary">
+              <Activity aria-hidden="true" />
+              <span>Trade Terminal</span>
+            </Link>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2.5">
-          <Link to="/market">
-            <Button variant="secondary" size="sm" leftIcon={Compass}>
-              Explore Markets
-            </Button>
-          </Link>
-          <Link to="/terminal">
-            <Button variant="primary" size="sm" leftIcon={Activity}>
-              Trade Terminal
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Floating Hero Trio: Left US Proxies | Center Account Value Hero | Right Asset Allocation */}
       <div className="bento-grid items-stretch">
         <UsMarketBenchmarksTile
           catalogStocks={catalogStocks}
@@ -809,22 +746,15 @@ export default function DashboardPage() {
 
         <HeroAccountBentoTile summary={summary} marketStatus={marketStatus} />
 
-        <Card className="order-3 xl:order-3 col-span-12 md:col-span-6 xl:col-span-3 flex flex-col">
-          <CardHeader className="py-3.5 px-4">
-            <div className="flex items-center gap-2">
-              <PieChart className="h-4 w-4 text-brand" aria-hidden="true" />
-              <CardTitle
-                as="h2"
-                className="font-display text-sm font-semibold text-content-primary"
-              >
-                Asset Allocation
-              </CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-2 flex-1 flex flex-col justify-center">
+        <GlassPanel
+          title="Asset Allocation"
+          action={<PieChart className="h-4 w-4 text-brand" aria-hidden="true" />}
+          className="order-3 xl:order-3 col-span-12 md:col-span-6 xl:col-span-3 flex flex-col"
+        >
+          <div className="flex flex-1 flex-col justify-center">
             <AllocationDonut slices={allocation?.slices || []} compact />
-          </CardContent>
-        </Card>
+          </div>
+        </GlassPanel>
       </div>
 
       {holdings.length === 0 ? (
@@ -835,9 +765,8 @@ export default function DashboardPage() {
         />
       ) : null}
 
-      {/* Secondary Bento Grid: Portfolio Equity, Watchlist, Holdings, Orders, Movers & Activity */}
       <div className="bento-grid items-stretch">
-        <Card className="col-span-12 xl:col-span-8 p-5 sm:p-6 flex flex-col justify-between">
+        <GlassPanel className="col-span-12 xl:col-span-8 flex flex-col justify-between">
           <PortfolioValueChart
             performance={performance}
             fallbackValue={summary?.totalValue}
@@ -846,7 +775,7 @@ export default function DashboardPage() {
             isLoading={performanceQ.isLoading}
             showValue={false}
           />
-        </Card>
+        </GlassPanel>
 
         <div className="col-span-12 xl:col-span-4 flex">
           <DashboardWatchlistCard
