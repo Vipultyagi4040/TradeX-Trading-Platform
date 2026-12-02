@@ -10,7 +10,14 @@ import {
 } from '../../app/api.js';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackStates.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
+import {
+  GlassButton,
+  GlassInput,
+  GlassPanel,
+  GlassSelect,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { extractErrorMessage } from '../../lib/formatters.js';
@@ -36,57 +43,34 @@ function AdminUserModalBody({
   return (
     <div className="space-y-4 pt-1">
       {modalState.action === 'balance' ? (
-        <div>
-          <label
-            htmlFor="admin-adjust-amount"
-            className="mb-1.5 block text-xs font-medium text-content-secondary"
-          >
-            Amount (USD, e.g. 5000.00 or -500.00)
-          </label>
-          <input
-            id="admin-adjust-amount"
-            type="text"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full rounded-xl liquid-glass-subtle px-3.5 py-2 text-sm font-semibold text-content-primary tabular-nums focus:border-brand focus:outline-none transition-colors"
-          />
-        </div>
+        <GlassInput
+          id="admin-adjust-amount"
+          label="Amount (USD, e.g. 5000.00 or -500.00)"
+          type="text"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          inputClassName="font-semibold tabular-nums"
+        />
       ) : null}
 
       {modalState.action === 'role' ? (
-        <div>
-          <label
-            htmlFor="admin-reauth-pw"
-            className="mb-1.5 block text-xs font-medium text-content-secondary"
-          >
-            Confirm your admin password
-          </label>
-          <input
-            id="admin-reauth-pw"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••••"
-            className="w-full rounded-xl liquid-glass-subtle px-3.5 py-2 text-sm text-content-primary focus:border-brand focus:outline-none transition-colors"
-          />
-        </div>
+        <GlassInput
+          id="admin-reauth-pw"
+          label="Confirm your admin password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••••••"
+        />
       ) : (
-        <div>
-          <label
-            htmlFor="admin-action-reason"
-            className="mb-1.5 block text-xs font-medium text-content-secondary"
-          >
-            Audit Reason (required, min 3 chars)
-          </label>
-          <input
-            id="admin-action-reason"
-            type="text"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Enter reason for audit log..."
-            className="w-full rounded-xl liquid-glass-subtle px-3.5 py-2 text-sm text-content-primary focus:border-brand focus:outline-none transition-colors"
-          />
-        </div>
+        <GlassInput
+          id="admin-action-reason"
+          label="Audit Reason (required, min 3 chars)"
+          type="text"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="Enter reason for audit log..."
+        />
       )}
     </div>
   );
@@ -117,23 +101,23 @@ function AdminUsersTableSection({
 
   return (
     <div className="space-y-4">
-      <div className="liquid-glass overflow-hidden rounded-xl">
-        <div className="overflow-x-auto">
+      <GlassPanel>
+        <div className="gd-table-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-content-secondary">
+            <thead>
               <tr>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody>
               {users.map((u) => (
-                <tr key={u._id} className="hover:bg-[var(--glass-bg-hover)] transition-colors">
-                  <td className="px-4 py-3.5">
+                <tr key={u._id} className="hover:bg-[var(--gd-inner)] transition-colors">
+                  <td>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl liquid-glass-subtle text-xs font-bold text-content-primary">
+                      <div className="gd-list-icon !h-9 !w-9 text-xs font-bold text-content-primary">
                         {u.displayName?.slice(0, 2).toUpperCase() || 'TR'}
                       </div>
                       <div>
@@ -146,26 +130,27 @@ function AdminUsersTableSection({
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5">
-                    <Badge variant={u.role === 'ADMIN' ? 'purple' : 'neutral'} size="xs">
-                      <Shield className="h-3 w-3 mr-1 inline" aria-hidden="true" />
-                      {u.role}
-                    </Badge>
+                  <td>
+                    <StatusBadge tone={u.role === 'ADMIN' ? 'ochre' : 'ink'} showDot={false}>
+                      <Shield className="h-3 w-3 inline" aria-hidden="true" />
+                      <span>{u.role}</span>
+                    </StatusBadge>
                   </td>
-                  <td className="px-4 py-3.5">
-                    <Badge variant={u.status === 'ACTIVE' ? 'gain' : 'loss'} size="xs">
+                  <td>
+                    <StatusBadge tone={u.status === 'ACTIVE' ? 'teal' : 'coral'} showDot={false}>
                       {u.status === 'ACTIVE' ? (
-                        <UserCheck className="h-3 w-3 mr-1 inline" aria-hidden="true" />
+                        <UserCheck className="h-3 w-3 inline" aria-hidden="true" />
                       ) : (
-                        <UserX className="h-3 w-3 mr-1 inline" aria-hidden="true" />
+                        <UserX className="h-3 w-3 inline" aria-hidden="true" />
                       )}
-                      {u.status}
-                    </Badge>
+                      <span>{u.status}</span>
+                    </StatusBadge>
                   </td>
-                  <td className="px-4 py-3.5 text-right">
+                  <td className="text-right">
                     <div className="inline-flex flex-wrap items-center justify-end gap-1.5 text-xs">
-                      <button
-                        type="button"
+                      <GlassButton
+                        size="xs"
+                        variant={u.status === 'SUSPENDED' ? 'buy' : 'secondary'}
                         onClick={() => {
                           setReason('');
                           onOpenModal({
@@ -174,16 +159,12 @@ function AdminUsersTableSection({
                             nextStatus: u.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
                           });
                         }}
-                        className={`rounded-lg border px-2.5 py-1 font-semibold transition-colors ${
-                          u.status === 'SUSPENDED'
-                            ? 'border-gain-border bg-gain-surface text-gain-text hover:opacity-85'
-                            : 'liquid-glass-subtle text-content-secondary hover:text-content-primary'
-                        }`}
                       >
                         {u.status === 'SUSPENDED' ? 'Reactivate' : 'Suspend'}
-                      </button>
-                      <button
-                        type="button"
+                      </GlassButton>
+                      <GlassButton
+                        size="xs"
+                        variant="secondary"
                         onClick={() => {
                           setPassword('');
                           onOpenModal({
@@ -192,27 +173,22 @@ function AdminUsersTableSection({
                             nextRole: u.role === 'ADMIN' ? 'USER' : 'ADMIN',
                           });
                         }}
-                        className="rounded-lg liquid-glass-subtle px-2.5 py-1 font-semibold text-content-secondary hover:text-content-primary transition-colors"
                       >
                         Set {u.role === 'ADMIN' ? 'USER' : 'ADMIN'}
-                      </button>
-                      <button
-                        type="button"
+                      </GlassButton>
+                      <GlassButton
+                        size="xs"
+                        variant="secondary"
                         onClick={() => {
                           setReason('');
                           onOpenModal({ action: 'balance', user: u });
                         }}
-                        className="rounded-lg liquid-glass-subtle px-2.5 py-1 font-semibold text-content-secondary hover:text-content-primary transition-colors"
                       >
                         Adjust Cash
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onRevoke(u)}
-                        className="rounded-lg border border-loss-border bg-loss-surface px-2.5 py-1 font-semibold text-loss-text hover:opacity-85 transition-opacity"
-                      >
+                      </GlassButton>
+                      <GlassButton size="xs" variant="danger" onClick={() => onRevoke(u)}>
                         Force Logout
-                      </button>
+                      </GlassButton>
                     </div>
                   </td>
                 </tr>
@@ -220,7 +196,7 @@ function AdminUsersTableSection({
             </tbody>
           </table>
         </div>
-      </div>
+      </GlassPanel>
 
       {meta && meta.totalPages > 1 ? (
         <div className="flex items-center justify-between text-xs text-content-secondary tabular-nums">
@@ -229,22 +205,22 @@ function AdminUsersTableSection({
             <strong className="text-content-primary">{meta.totalPages}</strong> ({meta.total} users)
           </span>
           <div className="flex gap-2">
-            <button
-              type="button"
+            <GlassButton
+              variant="secondary"
+              size="xs"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-xl liquid-glass-subtle px-3 py-1.5 font-semibold text-content-primary hover:bg-[var(--glass-bg-hover)] disabled:opacity-40 transition-colors"
             >
               Previous
-            </button>
-            <button
-              type="button"
+            </GlassButton>
+            <GlassButton
+              variant="secondary"
+              size="xs"
               disabled={page >= meta.totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-xl liquid-glass-subtle px-3 py-1.5 font-semibold text-content-primary hover:bg-[var(--glass-bg-hover)] disabled:opacity-40 transition-colors"
             >
               Next
-            </button>
+            </GlassButton>
           </div>
         </div>
       ) : null}
@@ -325,57 +301,45 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-content-primary">
-            Users
-          </h1>
-          <p className="mt-1 text-xs text-content-secondary">
-            Manage account status, roles, device sessions, and virtual cash balances.
-          </p>
-        </div>
+    <div className="space-y-6 animate-page-enter">
+      <PageHeader
+        title="Users"
+        subtitle="Manage account status, roles, device sessions, and virtual cash balances."
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <div className="w-full sm:w-64">
+              <GlassInput
+                id="admin-user-search"
+                type="search"
+                icon={Search}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search email or username..."
+                aria-label="Search users"
+                inputClassName="text-xs"
+              />
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <div className="relative w-full sm:w-auto">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted"
-              aria-hidden="true"
-            />
-            <label htmlFor="admin-user-search" className="sr-only">
-              Search users
-            </label>
-            <input
-              id="admin-user-search"
-              type="search"
-              value={search}
+            <GlassSelect
+              id="admin-user-status"
+              aria-label="Filter users by status"
+              value={statusFilter}
               onChange={(e) => {
-                setSearch(e.target.value);
+                setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search email or username..."
-              className="rounded-xl liquid-glass-subtle pl-9 pr-3.5 py-2 text-xs text-content-primary placeholder:text-content-muted focus:border-brand focus:outline-none transition-colors w-full sm:w-64"
-            />
+              selectClassName="text-xs font-medium"
+            >
+              <option value="">All Statuses</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </GlassSelect>
           </div>
-
-          <label htmlFor="admin-user-status" className="sr-only">
-            Filter users by status
-          </label>
-          <select
-            id="admin-user-status"
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:outline-none transition-colors"
-          >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="SUSPENDED">SUSPENDED</option>
-          </select>
-        </div>
-      </div>
+        }
+      />
 
       <AdminUsersTableSection
         usersQ={usersQ}

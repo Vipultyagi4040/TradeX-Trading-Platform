@@ -53,7 +53,7 @@ export function ToastContainer() {
           <div
             key={toast.id}
             role="status"
-            className={`liquid-glass-hero flex items-start gap-3 rounded-card border p-3.5 shadow-xl ${TOAST_STYLES[toast.type] || TOAST_STYLES.info}`}
+            className={`gd-panel flex items-start gap-3 rounded-card border p-3.5 shadow-xl ${TOAST_STYLES[toast.type] || TOAST_STYLES.info}`}
           >
             <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
             <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ export function ToastContainer() {
               type="button"
               aria-label="Dismiss notification"
               onClick={() => dispatch(dismissToast(toast.id))}
-              className="rounded-lg p-1 text-content-muted hover:bg-app-subtle hover:text-content-primary transition-colors"
+              className="rounded-lg p-1 text-content-muted hover:bg-[var(--gd-inner)] hover:text-content-primary transition-colors"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
