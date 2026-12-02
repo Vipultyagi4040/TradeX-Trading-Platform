@@ -14,7 +14,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "prepare": "husky",
+    "prepare": "node -e \"if(require('fs').existsSync('./node_modules/husky/bin.js'))import('./node_modules/husky/bin.js')\"",
     "dev": "concurrently -n server,client -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
     "start": "npm --workspace=server run db:sync && npm --workspace=server run seed:stocks && npm --workspace=server start",
     "build": "npm --workspace=client run build",
