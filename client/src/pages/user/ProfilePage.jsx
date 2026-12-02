@@ -21,9 +21,14 @@ import {
   useRevokeSessionMutation,
   useUpdateMeMutation,
 } from '../../app/api.js';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Button } from '../../components/ui/Button.jsx';
-import { Card } from '../../components/ui/Card.jsx';
+import {
+  GlassButton,
+  GlassInput,
+  GlassPanel,
+  GlassSelect,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { clearCredentials, setUser } from '../../features/auth/authSlice.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { extractErrorMessage, formatTimestamp } from '../../lib/formatters.js';
@@ -41,71 +46,55 @@ function applyDomTheme(nextTheme) {
 
 function ProfileDetailsCard({ user, displayName, setDisplayName, onSave, isUpdating }) {
   return (
-    <Card variant="hero" className="col-span-12 lg:col-span-7 p-6 flex flex-col justify-between">
+    <GlassPanel variant="hero" className="col-span-12 lg:col-span-7 flex flex-col justify-between">
       <div>
         <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border-subtle">
-          <User className="h-4 w-4 text-brand" aria-hidden="true" />
+          <User className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
           <h2 className="font-display text-sm font-bold text-content-primary">Profile</h2>
         </div>
 
         <form onSubmit={onSave} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="profile-display-name"
-                className="mb-1.5 block text-xs font-medium text-content-secondary"
-              >
-                Display Name
-              </label>
-              <input
-                id="profile-display-name"
-                type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full rounded-control liquid-glass-subtle px-3.5 py-2 text-sm text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="profile-username"
-                className="mb-1.5 block text-xs font-medium text-content-muted"
-              >
-                Username
-              </label>
-              <input
-                id="profile-username"
-                type="text"
-                disabled
-                value={`@${user?.username || 'user'}`}
-                className="w-full rounded-control liquid-glass-subtle px-3.5 py-2 text-sm text-content-muted opacity-75 cursor-not-allowed"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="profile-email"
-              className="mb-1.5 block text-xs font-medium text-content-muted"
-            >
-              Email Address
-            </label>
-            <input
-              id="profile-email"
+            <GlassInput
+              id="profile-display-name"
+              label="Display Name"
+              type="text"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+            <GlassInput
+              id="profile-username"
+              label="Username"
               type="text"
               disabled
-              value={user?.email || ''}
-              className="w-full rounded-control liquid-glass-subtle px-3.5 py-2 text-sm text-content-muted opacity-75 cursor-not-allowed"
+              value={`@${user?.username || 'user'}`}
+              inputClassName="text-content-muted opacity-75 cursor-not-allowed"
             />
           </div>
 
+          <GlassInput
+            id="profile-email"
+            label="Email Address"
+            type="text"
+            disabled
+            value={user?.email || ''}
+            inputClassName="text-content-muted opacity-75 cursor-not-allowed"
+          />
+
           <div className="pt-2">
-            <Button type="submit" variant="primary" size="sm" loading={isUpdating} leftIcon={Save}>
+            <GlassButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={isUpdating}
+              leftIcon={Save}
+            >
               Save profile
-            </Button>
+            </GlassButton>
           </div>
         </form>
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -123,10 +112,10 @@ function PreferencesCard({
   isUpdating,
 }) {
   return (
-    <Card className="col-span-12 lg:col-span-5 p-6 flex flex-col justify-between">
+    <GlassPanel className="col-span-12 lg:col-span-5 flex flex-col justify-between">
       <div>
         <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border-subtle">
-          <Sliders className="h-4 w-4 text-brand" aria-hidden="true" />
+          <Sliders className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
           <h2 className="font-display text-sm font-bold text-content-primary">Preferences</h2>
         </div>
 
@@ -136,16 +125,12 @@ function PreferencesCard({
               <span className="mb-1.5 block text-xs font-medium text-content-secondary">
                 Appearance
               </span>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="gd-period grid grid-cols-2 w-full">
                 <button
                   type="button"
                   onClick={() => onThemeChange('dark')}
                   aria-pressed={theme === 'dark'}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold border transition-all ${
-                    theme === 'dark'
-                      ? 'royal-btn-primary bg-brand text-white border-brand-border'
-                      : 'royal-btn-secondary text-content-secondary hover:text-content-primary'
-                  }`}
+                  className="inline-flex items-center justify-center gap-1.5 !min-w-0 !min-h-[34px]"
                 >
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Dark</span>
@@ -154,11 +139,7 @@ function PreferencesCard({
                   type="button"
                   onClick={() => onThemeChange('light')}
                   aria-pressed={theme === 'light'}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold border transition-all ${
-                    theme === 'light'
-                      ? 'royal-btn-primary bg-brand text-white border-brand-border'
-                      : 'royal-btn-secondary text-content-secondary hover:text-content-primary'
-                  }`}
+                  className="inline-flex items-center justify-center gap-1.5 !min-w-0 !min-h-[34px]"
                 >
                   <Sun className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Light</span>
@@ -166,26 +147,19 @@ function PreferencesCard({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="pref-default-order-type"
-                className="mb-1.5 block text-xs font-medium text-content-secondary"
-              >
-                Default Order Type
-              </label>
-              <select
-                id="pref-default-order-type"
-                value={defaultOrderType}
-                onChange={(e) => setDefaultOrderType(e.target.value)}
-                className="w-full rounded-control liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
-              >
-                <option value="MARKET">Market Order</option>
-                <option value="LIMIT">Limit Order</option>
-              </select>
-            </div>
+            <GlassSelect
+              id="pref-default-order-type"
+              label="Default Order Type"
+              value={defaultOrderType}
+              onChange={(e) => setDefaultOrderType(e.target.value)}
+              selectClassName="text-xs font-medium"
+            >
+              <option value="MARKET">Market Order</option>
+              <option value="LIMIT">Limit Order</option>
+            </GlassSelect>
           </div>
 
-          <div className="rounded-xl liquid-glass-subtle p-3 space-y-1">
+          <div className="gd-panel-subtle p-3 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="pref-after-hours-sim"
@@ -196,13 +170,13 @@ function PreferencesCard({
                   type="checkbox"
                   checked={Boolean(afterHoursSimulation)}
                   onChange={(e) => setAfterHoursSimulation(e.target.checked)}
-                  className="rounded border-border-strong text-brand focus:ring-brand"
+                  className="rounded border-[var(--gd-rim)] accent-[var(--gd-teal)]"
                 />
                 <span>Paper Trading Simulation Mode</span>
               </label>
-              <Badge variant={platformSimEnabled ? 'purple' : 'neutral'} size="xs">
+              <StatusBadge tone={platformSimEnabled ? 'ink' : 'ochre'} showDot={false}>
                 {platformSimEnabled ? 'SIMULATED' : 'MARKET HOURS'}
-              </Badge>
+              </StatusBadge>
             </div>
             <p className="pl-6 text-[11px] text-content-muted">
               {platformSimEnabled
@@ -213,7 +187,7 @@ function PreferencesCard({
 
           <div className="space-y-2 pt-1">
             <div className="flex items-center gap-1.5 text-xs font-medium text-content-secondary">
-              <Bell className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+              <Bell className="h-3.5 w-3.5 text-[var(--gd-teal)]" aria-hidden="true" />
               <span>Notifications</span>
             </div>
             <div className="grid gap-2 sm:grid-cols-3 text-xs">
@@ -224,7 +198,7 @@ function PreferencesCard({
               ].map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center gap-2 rounded-xl liquid-glass-subtle px-3 py-2 cursor-pointer text-content-secondary hover:text-content-primary"
+                  className="gd-panel-subtle flex items-center gap-2 px-3 py-2 cursor-pointer text-content-secondary hover:text-content-primary"
                 >
                   <input
                     type="checkbox"
@@ -232,7 +206,7 @@ function PreferencesCard({
                     onChange={(e) =>
                       setNotifications((prev) => ({ ...prev, [item.key]: e.target.checked }))
                     }
-                    className="rounded border-border-strong text-brand focus:ring-brand"
+                    className="rounded border-[var(--gd-rim)] accent-[var(--gd-teal)]"
                   />
                   <span>{item.label}</span>
                 </label>
@@ -241,7 +215,7 @@ function PreferencesCard({
           </div>
 
           <div className="pt-1">
-            <Button
+            <GlassButton
               type="submit"
               variant="secondary"
               size="sm"
@@ -249,11 +223,11 @@ function PreferencesCard({
               leftIcon={Save}
             >
               Save preferences
-            </Button>
+            </GlassButton>
           </div>
         </form>
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -282,53 +256,37 @@ function ChangePasswordCard({
   isChangingPw,
 }) {
   return (
-    <Card className="col-span-12 lg:col-span-5 p-6">
+    <GlassPanel className="col-span-12 lg:col-span-5">
       <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border-subtle">
-        <KeyRound className="h-4 w-4 text-brand" aria-hidden="true" />
+        <KeyRound className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
         <h2 className="font-display text-sm font-bold text-content-primary">Change Password</h2>
       </div>
 
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-3 sm:items-end">
-        <div>
-          <label
-            htmlFor="pw-current"
-            className="mb-1.5 block text-xs font-medium text-content-secondary"
-          >
-            Current Password
-          </label>
-          <input
-            id="pw-current"
-            type="password"
-            autoComplete="current-password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="••••••••••••"
-            required
-            className="w-full rounded-control liquid-glass-subtle px-3.5 py-2 text-sm text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none transition-colors"
-          />
-        </div>
+        <GlassInput
+          id="pw-current"
+          label="Current Password"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          placeholder="••••••••••••"
+          required
+        />
+
+        <GlassInput
+          id="pw-new"
+          label="New Password (12+ chars)"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          placeholder="Minimum 12 characters"
+          required
+        />
 
         <div>
-          <label
-            htmlFor="pw-new"
-            className="mb-1.5 block text-xs font-medium text-content-secondary"
-          >
-            New Password (12+ chars)
-          </label>
-          <input
-            id="pw-new"
-            type="password"
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Minimum 12 characters"
-            required
-            className="w-full rounded-control liquid-glass-subtle px-3.5 py-2 text-sm text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none transition-colors"
-          />
-        </div>
-
-        <div>
-          <Button
+          <GlassButton
             type="submit"
             variant="secondary"
             size="sm"
@@ -337,24 +295,30 @@ function ChangePasswordCard({
             className="w-full sm:w-auto"
           >
             Update password
-          </Button>
+          </GlassButton>
         </div>
       </form>
-    </Card>
+    </GlassPanel>
   );
 }
 
 function ActiveSessionsCard({ sessions, revokingId, onLogoutAll, onRevokeSession }) {
   return (
-    <Card className="col-span-12 lg:col-span-7 p-6">
+    <GlassPanel className="col-span-12 lg:col-span-7">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-border-subtle">
         <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-brand" aria-hidden="true" />
+          <Shield className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
           <h2 className="font-display text-sm font-bold text-content-primary">Active Sessions</h2>
         </div>
-        <Button type="button" variant="danger" size="sm" leftIcon={LogOut} onClick={onLogoutAll}>
+        <GlassButton
+          type="button"
+          variant="danger"
+          size="sm"
+          leftIcon={LogOut}
+          onClick={onLogoutAll}
+        >
           Sign out all devices
-        </Button>
+        </GlassButton>
       </div>
 
       {sessions.length === 0 ? (
@@ -367,10 +331,10 @@ function ActiveSessionsCard({ sessions, revokingId, onLogoutAll, onRevokeSession
             return (
               <li
                 key={sessionId || s.createdAt}
-                className="bento-subtile flex items-center justify-between gap-3 p-3.5"
+                className="gd-panel-subtle flex items-center justify-between gap-3 p-3.5"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg liquid-glass-subtle text-content-muted">
+                  <div className="gd-list-icon text-content-muted">
                     <Laptop className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -379,9 +343,9 @@ function ActiveSessionsCard({ sessions, revokingId, onLogoutAll, onRevokeSession
                         {s.userAgent || 'Browser Session'}
                       </p>
                       {s.isCurrent ? (
-                        <Badge variant="brand" size="xs" className="shrink-0">
+                        <StatusBadge tone="teal" showDot={false} className="shrink-0">
                           Current
-                        </Badge>
+                        </StatusBadge>
                       ) : null}
                     </div>
                     <p className="text-[11px] text-content-muted tabular-nums">
@@ -389,20 +353,22 @@ function ActiveSessionsCard({ sessions, revokingId, onLogoutAll, onRevokeSession
                     </p>
                   </div>
                 </div>
-                <button
+                <GlassButton
                   type="button"
+                  variant="secondary"
+                  size="xs"
                   disabled={!sessionId || isRevoking}
                   onClick={() => onRevokeSession(sessionId)}
-                  className="royal-btn-secondary shrink-0 px-3 py-1 text-content-secondary hover:text-content-primary disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                  className="shrink-0"
                 >
                   {isRevoking ? 'Revoking...' : 'Revoke'}
-                </button>
+                </GlassButton>
               </li>
             );
           })}
         </ul>
       )}
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -535,14 +501,10 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 animate-page-enter">
-      <div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Account <span className="text-royal-gradient">Settings</span>
-        </h1>
-        <p className="mt-1 text-xs text-content-muted">
-          Manage your profile, preferences, password, and active device sessions.
-        </p>
-      </div>
+      <PageHeader
+        title="Account Settings"
+        subtitle="Manage your profile, preferences, password, and active device sessions."
+      />
 
       <div className="bento-grid">
         <ProfileDetailsCard
