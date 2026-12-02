@@ -24,6 +24,12 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatMoneyDisplay, formatTimestamp } from '../../lib/formatters.js';
+import {
+  applyThemeToDom,
+  resolveInitialTheme,
+  saveThemePreference,
+  subscribeToSystemThemeChange,
+} from '../../lib/theme.js';
 import { Modal } from '../ui/Modal.jsx';
 
 export const DEFAULT_GLASSY_BACKDROP =
@@ -573,6 +579,111 @@ export function GlassyShell({
         isOnline={isOnline}
         userRole={user?.role}
       />
+    </div>
+  );
+}
+
+function useStandaloneTheme(controlledTheme, onControlledToggle) {
+  const [localTheme, setLocalTheme] = useState(() => resolveInitialTheme());
+  const isControlled = controlledTheme !== undefined;
+  const activeTheme = isControlled ? controlledTheme : localTheme;
+
+  useEffect(() => {
+    if (!isControlled) applyThemeToDom(localTheme);
+  }, [isControlled, localTheme]);
+
+  useEffect(() => {
+    if (isControlled) return undefined;
+    return subscribeToSystemThemeChange((next) => setLocalTheme(next));
+  }, [isControlled]);
+
+  const handleToggle = () => {
+    if (onControlledToggle) {
+      onControlledToggle();
+      return;
+    }
+    const next = activeTheme === 'dark' ? 'light' : 'dark';
+    setLocalTheme(next);
+    saveThemePreference(next);
+  };
+
+  return { activeTheme, handleToggle };
+}
+
+/**
+ * Public / auth frosted-glass container using the same backdrop & studio surface without navigation docks.
+ */
+export function GlassyAuthShell({
+  children,
+  theme,
+  onToggleTheme,
+  headerActions,
+  topBanner,
+  subtitle = 'US Paper Simulator',
+  panelFrost = 14,
+}) {
+  const { activeTheme, handleToggle } = useStandaloneTheme(theme, onToggleTheme);
+
+  return (
+    <div
+      data-testid="glassy-auth-shell"
+      data-theme={activeTheme}
+      className="gd-app"
+      style={{ '--gd-panel-frost': `${panelFrost}px` }}
+    >
+      <GlassyBackdrop />
+      {topBanner}
+
+      <div className="gd-surround">
+        <header className="gd-top">
+          <div className="gd-brand">
+            <Link to="/" className="flex min-w-0 items-center gap-2.5">
+              <span className="gd-logo" aria-hidden="true">
+                <Triangle aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <strong className="truncate">TRADEX</strong>
+                <small className="truncate">{subtitle}</small>
+              </span>
+            </Link>
+          </div>
+
+          <div className="hidden sm:flex items-center justify-center text-xs font-semibold text-content-muted">
+            Simulated US Equities · Virtual USD
+          </div>
+
+          <div className="gd-top-actions">
+            <button
+              type="button"
+              className="gd-icon-button"
+              aria-label={`Switch to ${activeTheme === 'dark' ? 'light' : 'dark'} theme`}
+              title={`Switch to ${activeTheme === 'dark' ? 'light' : 'dark'} theme`}
+              onClick={handleToggle}
+            >
+              {activeTheme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            </button>
+            {headerActions}
+          </div>
+        </header>
+
+        <div className="gd-stage-wrap">
+          <main id="main-content" className="gd-stage">
+            <div className="gd-stage-scroll !min-h-0">{children}</div>
+          </main>
+        </div>
+
+        <footer className="gd-footer">
+          <span>TradeX Paper Trading Simulator · Educational Use Only</span>
+          <a
+            href="https://unsplash.com/s/photos/minimalist-living-room"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Backdrop photo on Unsplash
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </footer>
+      </div>
     </div>
   );
 }

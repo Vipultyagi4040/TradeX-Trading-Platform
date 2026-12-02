@@ -19,10 +19,10 @@ function FieldLabel({ htmlFor, label, required }) {
   );
 }
 
-function FieldFeedback({ error, helperText, errorId, helperId }) {
+function FieldFeedback({ error, errorRole = 'alert', helperText, errorId, helperId }) {
   if (error) {
     return (
-      <p id={errorId} role="alert" className="mt-1.5 text-xs text-loss-text">
+      <p id={errorId} role={errorRole} className="mt-1.5 text-xs text-loss-text">
         {error}
       </p>
     );
@@ -44,6 +44,7 @@ export const GlassInput = forwardRef(function GlassInput(
   {
     label,
     error,
+    errorRole = 'alert',
     helperText,
     id,
     prefix,
@@ -90,6 +91,7 @@ export const GlassInput = forwardRef(function GlassInput(
       </div>
       <FieldFeedback
         error={error}
+        errorRole={errorRole}
         helperText={helperText}
         errorId={meta.errorId}
         helperId={meta.helperId}
