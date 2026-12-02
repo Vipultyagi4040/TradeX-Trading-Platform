@@ -78,7 +78,7 @@ describe('Global Planet-Glow Starfield Background & Frosted Glass System', () =>
     pauseSpy.mockRestore();
   });
 
-  test('AppShell mounts AppSpaceBackground cleanly per route and passes jest-axe', async () => {
+  test('AppShell mounts GlassyBackdrop cleanly per route and passes jest-axe', async () => {
     window.innerWidth = 1440;
     window.innerHeight = 900;
 
@@ -96,7 +96,9 @@ describe('Global Planet-Glow Starfield Background & Frosted Glass System', () =>
       </Provider>,
     );
 
-    expect(screen.getByTestId('app-space-background')).toHaveAttribute('data-dimmed', 'false');
+    expect(screen.getByTestId('glassy-shell')).toBeInTheDocument();
+    expect(screen.getByTestId('glassy-backdrop')).toHaveAttribute('data-dimmed', 'false');
+    expect(screen.queryByTestId('glassy-bg-scrim')).not.toBeInTheDocument();
     const results = await axe(container);
     expect(results).toHaveNoViolations();
     unmount();
@@ -113,7 +115,8 @@ describe('Global Planet-Glow Starfield Background & Frosted Glass System', () =>
         </MemoryRouter>
       </Provider>,
     );
-    expect(screen.getByTestId('app-space-background')).toHaveAttribute('data-dimmed', 'true');
+    expect(screen.getByTestId('glassy-backdrop')).toHaveAttribute('data-dimmed', 'true');
+    expect(screen.getByTestId('glassy-bg-scrim')).toBeInTheDocument();
   });
 
   test('AnimatedNumber and Card render crisp display formatting and PriceChange handles value changes', () => {

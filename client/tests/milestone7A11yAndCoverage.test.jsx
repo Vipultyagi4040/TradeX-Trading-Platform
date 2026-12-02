@@ -144,19 +144,18 @@ describe('Milestone 7 Accessibility, UI Primitives, AppShell, Terminal, Watchlis
 
     expect(screen.getByText('Dashboard Workspace Body')).toBeInTheDocument();
 
-    // Open mobile drawer via topbar button and close on Escape
-    const mobileMenuBtn = screen.getByRole('button', { name: /open navigation menu/i });
-    expect(mobileMenuBtn).toHaveAttribute('aria-controls', 'mobile-navigation-drawer');
-    fireEvent.click(mobileMenuBtn);
+    // Floating side & mobile docks use real NavLink routes and highlight the active route
+    const workspaceNav = screen.getByRole('navigation', { name: /workspace navigation/i });
+    expect(workspaceNav).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /mobile navigation/i })).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(
-      screen.queryByRole('navigation', { name: /mobile navigation/i }),
-    ).not.toBeInTheDocument();
+    const activeDashboardLink = workspaceNav.querySelector('[aria-current="page"]');
+    expect(activeDashboardLink).toHaveAttribute('href', '/dashboard');
 
-    // Sidebar collapse/expand button
-    fireEvent.click(screen.getByRole('button', { name: /collapse sidebar/i }));
-    expect(screen.getByRole('button', { name: /expand sidebar/i })).toBeInTheDocument();
+    // Notifications modal opens cleanly
+    fireEvent.click(screen.getByRole('button', { name: /notifications/i }));
+    expect(screen.getByRole('dialog', { name: /workspace notices/i })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: /workspace notices/i })).not.toBeInTheDocument();
 
     // Ctrl+K shortcut opens CommandPalette and Escape closes it
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });

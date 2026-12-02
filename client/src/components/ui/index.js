@@ -24,3 +24,4 @@ export { GlassTable } from './GlassTable.jsx';
 export { StatusBadge } from './StatusBadge.jsx';
 export { MetricCard } from './MetricCard.jsx';
 export { PageHeader } from './PageHeader.jsx';
+export { FernlyDashboard } from './fernly-project-dashboard';

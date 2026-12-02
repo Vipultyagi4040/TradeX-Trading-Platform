@@ -6,6 +6,7 @@ import {
   Briefcase,
   ClipboardList,
   Command,
+  Gift,
   History,
   LayoutDashboard,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Star,
   TrendingUp,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { useGetStocksQuery } from '../../app/api.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
@@ -30,6 +32,8 @@ const USER_SHORTCUTS = [
   { label: 'Watchlist', to: '/watchlist', icon: Star },
   { label: 'Orders', to: '/orders', icon: ClipboardList },
   { label: 'Transaction History', to: '/history', icon: History },
+  { label: 'Deposit & Funds', to: '/funds', icon: Wallet },
+  { label: 'Referrals', to: '/referral', icon: Gift },
   { label: 'Account Settings', to: '/profile', icon: Sliders },
 ];
 
