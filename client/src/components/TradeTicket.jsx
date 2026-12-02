@@ -9,7 +9,7 @@ import { addToast } from '../features/ui/toastSlice.js';
 import { extractErrorMessage, formatMoneyDisplay } from '../lib/formatters.js';
 import { ConfirmModal } from './ConfirmModal.jsx';
 import { PriceBadge } from './PriceBadge.jsx';
-import { Badge } from './ui/Badge.jsx';
+import { StatusBadge } from './ui/index.js';
 
 const LIMIT_PRICE_RE = /^(?:\d+|\d+\.\d{1,4})$/;
 
@@ -55,7 +55,7 @@ function EstimateSummaryBox({ estimate, estLoading, side }) {
       : (estimate?.availableShares ?? '—');
 
   return (
-    <div className="space-y-2 rounded-xl liquid-glass-subtle p-3.5 text-xs tabular-nums">
+    <div className="gd-panel-subtle space-y-2 p-3.5 text-xs tabular-nums">
       <div className="flex justify-between items-center">
         <span className="text-content-secondary">Estimated Price</span>
         <span className="font-semibold text-content-primary">
@@ -132,7 +132,7 @@ function OrderConfirmDetails({ pendingOrder, quote, estimate, isAfterHoursSim })
         .
       </p>
 
-      <div className="space-y-2 rounded-xl liquid-glass-subtle p-3.5 tabular-nums">
+      <div className="gd-panel-subtle space-y-2 p-3.5 tabular-nums">
         <div className="flex items-center justify-between gap-2">
           <span className="text-content-secondary">Price Source</span>
           <PriceBadge source={snapSource} asOf={snapAsOf} isStale={isStale} />
@@ -202,7 +202,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
           <select
             id="order-type"
             {...register('type')}
-            className="w-full rounded-xl liquid-glass-subtle px-3 py-2 text-sm text-content-primary transition-colors focus:border-brand focus:outline-none"
+            className="glass-field w-full px-3 py-2 text-sm text-content-primary transition-colors"
           >
             <option value="MARKET">Market</option>
             <option value="LIMIT">Limit</option>
@@ -219,7 +219,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
           <select
             id="order-tif"
             {...register('timeInForce')}
-            className="w-full rounded-xl liquid-glass-subtle px-3 py-2 text-sm text-content-primary transition-colors focus:border-brand focus:outline-none"
+            className="glass-field w-full px-3 py-2 text-sm text-content-primary transition-colors"
           >
             <option value="DAY">DAY</option>
             <option value="GTC">GTC</option>
@@ -235,7 +235,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
           <button
             type="button"
             onClick={handleMaxQuantity}
-            className="text-[11px] font-semibold text-brand hover:underline"
+            className="text-[11px] font-semibold text-[var(--gd-teal)] hover:underline"
           >
             Max {side === 'BUY' ? 'Afford' : 'Shares'}
           </button>
@@ -246,7 +246,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
           min="1"
           step="1"
           {...register('quantity')}
-          className="w-full rounded-xl liquid-glass-subtle px-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors focus:border-brand focus:outline-none"
+          className="glass-field w-full px-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors"
         />
         {errors.quantity ? (
           <p role="alert" className="mt-1 text-xs text-loss-text">
@@ -262,8 +262,8 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
               onClick={() => setValue('quantity', q, { shouldValidate: true })}
               className={`rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums transition-all ${
                 Number(currentQty) === q
-                  ? 'border border-brand-border bg-brand-surface text-brand shadow-violet'
-                  : 'liquid-glass-subtle text-content-secondary hover:text-content-primary'
+                  ? 'border border-[var(--gd-rim)] bg-[var(--gd-pick)] text-[var(--gd-pick-ink)] shadow-sm'
+                  : 'border border-[var(--gd-line)] bg-[var(--gd-inner)] text-content-secondary hover:text-content-primary'
               }`}
             >
               {q}
@@ -290,7 +290,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
               inputMode="decimal"
               placeholder="190.00"
               {...register('limitPrice')}
-              className="w-full rounded-xl liquid-glass-subtle pl-7 pr-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors focus:border-brand focus:outline-none"
+              className="glass-field w-full pl-7 pr-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors"
             />
           </div>
           {errors.limitPrice ? (
@@ -320,7 +320,7 @@ function OrderInputsSection({ type, register, errors, setValue, currentQty, side
                 inputMode="decimal"
                 placeholder="185.00"
                 {...register('stopPrice')}
-                className="w-full rounded-xl liquid-glass-subtle pl-7 pr-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors focus:border-brand focus:outline-none"
+                className="glass-field w-full pl-7 pr-3 py-2 text-sm font-semibold text-content-primary tabular-nums transition-colors"
               />
             </div>
           </div>
@@ -392,14 +392,14 @@ function OrderSideTabs({ side, onChangeSide }) {
     <div
       role="tablist"
       aria-label="Order side"
-      className="grid grid-cols-2 gap-1.5 rounded-full liquid-glass-subtle p-1"
+      className="grid grid-cols-2 gap-1.5 rounded-full border border-[var(--gd-rim)] bg-[var(--gd-inner)] p-1"
     >
       {['BUY', 'SELL'].map((s) => {
         const active = side === s;
         const activeStyle =
           s === 'BUY'
-            ? 'royal-btn-primary glass-sheen bg-brand text-white font-bold shadow-sm'
-            : 'royal-btn-danger-pill glass-sheen bg-loss text-white font-bold shadow-sm';
+            ? 'royal-btn-primary bg-brand text-white font-bold shadow-sm'
+            : 'royal-btn-danger-pill bg-loss text-white font-bold shadow-sm';
         return (
           <button
             key={s}
@@ -410,7 +410,7 @@ function OrderSideTabs({ side, onChangeSide }) {
             className={`rounded-full py-2 text-xs font-semibold uppercase tracking-wider transition-all select-none ${
               active
                 ? activeStyle
-                : 'text-content-secondary hover:text-content-primary hover:bg-[var(--glass-bg-hover)]'
+                : 'text-content-secondary hover:text-content-primary hover:bg-[var(--gd-raised)]'
             }`}
           >
             {s}
@@ -425,7 +425,7 @@ function TradeTicketHeader({ symbol, quote }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-2 border-b border-border-subtle pb-3">
       <div className="flex items-center gap-2">
-        <Zap className="h-4 w-4 text-brand" aria-hidden="true" />
+        <Zap className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
         <h3 className="text-sm font-bold text-content-primary">Trade {symbol}</h3>
       </div>
       {quote ? (
@@ -471,9 +471,9 @@ function MarketClosedNotice({ type, isMarketOpen, afterHoursSimActive }) {
   if (afterHoursSimActive) {
     return (
       <div className="flex items-start gap-2 rounded-xl border border-sim-border bg-sim-surface p-2.5 text-[11px] text-sim-text">
-        <Badge variant="purple" size="xs" className="shrink-0 mt-0.5">
+        <StatusBadge tone="ink" showDot={false} className="shrink-0 mt-0.5">
           SIMULATED
-        </Badge>
+        </StatusBadge>
         <span>
           US market is closed. Paper Trading Simulation Mode is active — market orders execute using
           simulated mock prices and are labeled SIMULATED.
@@ -602,7 +602,7 @@ export function TradeTicket({
   return (
     <section
       aria-label={`Trade ticket for ${symbol}`}
-      className={`liquid-glass rounded-card p-4 sm:p-5 ${className}`}
+      className={`gd-panel p-4 sm:p-5 ${className}`}
     >
       <TradeTicketHeader symbol={symbol} quote={quote} />
 

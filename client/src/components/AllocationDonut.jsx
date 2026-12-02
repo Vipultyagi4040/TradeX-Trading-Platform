@@ -16,12 +16,12 @@ function CustomTooltip({ active, payload }) {
   if (!active || !payload || payload.length === 0) return null;
   const data = payload[0].payload;
   return (
-    <div className="liquid-glass-hero rounded-xl px-3 py-2 text-xs text-content-primary shadow-xl">
+    <div className="gd-panel rounded-xl px-3 py-2 text-xs text-content-primary shadow-xl">
       <p className="font-bold text-content-primary">{data.name}</p>
       {data.label ? <p className="text-[11px] text-content-muted">{data.label}</p> : null}
       <div className="mt-1 flex items-center justify-between gap-4 tabular-nums">
         <span className="text-content-secondary">{formatMoneyDisplay(data.value, 2)}</span>
-        <span className="font-semibold text-brand">{data.percentage}%</span>
+        <span className="font-semibold text-[var(--gd-teal)]">{data.percentage}%</span>
       </div>
     </div>
   );
@@ -36,7 +36,7 @@ export function AllocationDonut({ slices = [], compact = false }) {
   if (!Array.isArray(slices) || slices.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center px-4 py-6 text-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-dashed border-brand-border bg-brand-surface text-brand mb-3">
+        <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-dashed border-[var(--gd-rim)] bg-[var(--gd-inner)] text-[var(--gd-teal)] mb-3">
           <Wallet className="h-7 w-7" aria-hidden="true" />
         </div>
         <p className="text-sm font-semibold text-content-primary">100% Cash Allocation</p>
@@ -96,7 +96,7 @@ export function AllocationDonut({ slices = [], compact = false }) {
         {slices.map((s, idx) => (
           <li
             key={s.symbol}
-            className="bento-subtile flex items-center justify-between gap-3 px-3 py-2 transition-colors hover:bg-[var(--glass-bg-hover)]"
+            className="gd-panel-subtle flex items-center justify-between gap-3 px-3 py-2 transition-colors hover:bg-[var(--gd-raised)]"
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <span

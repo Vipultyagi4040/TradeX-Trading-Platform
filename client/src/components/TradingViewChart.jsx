@@ -268,17 +268,13 @@ function ChartToolbar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border-subtle px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 rounded-xl liquid-glass-subtle p-0.5">
+        <div className="gd-period">
           <button
             type="button"
             onClick={() => setChartType('candlestick')}
             aria-label="Candlestick chart view"
             aria-pressed={chartType === 'candlestick'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-              chartType === 'candlestick'
-                ? 'liquid-pill text-brand'
-                : 'text-content-secondary hover:text-content-primary'
-            }`}
+            className="inline-flex items-center gap-1.5 !min-w-0 !min-h-[30px]"
           >
             <CandlestickIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Candles</span>
@@ -288,18 +284,14 @@ function ChartToolbar({
             onClick={() => setChartType('area')}
             aria-label="Area line chart view"
             aria-pressed={chartType === 'area'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-              chartType === 'area'
-                ? 'liquid-pill text-brand'
-                : 'text-content-secondary hover:text-content-primary'
-            }`}
+            className="inline-flex items-center gap-1.5 !min-w-0 !min-h-[30px]"
           >
             <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Line</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl liquid-glass-subtle p-0.5">
+        <div className="flex items-center gap-1 rounded-full border border-[var(--gd-rim)] bg-[var(--gd-inner)] p-1">
           {INDICATOR_TOGGLES.map((ind) => {
             const active = Boolean(indicators[ind.key]);
             return (
@@ -308,9 +300,9 @@ function ChartToolbar({
                 type="button"
                 onClick={() => onToggleIndicator(ind.key)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   active
-                    ? 'liquid-pill text-content-primary'
+                    ? 'bg-[var(--gd-pick)] text-[var(--gd-pick-ink)] shadow-sm'
                     : 'text-content-muted hover:text-content-primary'
                 }`}
               >
@@ -329,22 +321,14 @@ function ChartToolbar({
       </div>
 
       <div className="flex items-center gap-1.5">
-        <div
-          role="group"
-          aria-label="Chart timeframe"
-          className="flex items-center gap-0.5 rounded-xl liquid-glass-subtle p-0.5"
-        >
+        <div role="group" aria-label="Chart timeframe" className="gd-period">
           {RANGES.map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => onRangeChange?.(r)}
               aria-pressed={range === r}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-                range === r
-                  ? 'bg-brand text-white shadow-sm'
-                  : 'text-content-secondary hover:bg-[var(--glass-bg-hover)] hover:text-content-primary'
-              }`}
+              className="!min-w-[34px] !min-h-[30px] !px-2.5"
             >
               {r}
             </button>
@@ -356,7 +340,7 @@ function ChartToolbar({
           onClick={onOpenTableModal}
           aria-label="View price history data table"
           title="View price history table"
-          className="rounded-xl liquid-glass-subtle p-1.5 text-content-secondary hover:border-border-strong hover:text-content-primary transition-colors"
+          className="gd-icon-button !min-w-[34px] !min-h-[34px] text-content-secondary hover:text-content-primary"
         >
           <Table className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -571,7 +555,7 @@ export function TradingViewChart({
   const activeCandle = hoverCandle || latestCandle;
 
   return (
-    <div className={`liquid-glass overflow-hidden rounded-xl ${className}`}>
+    <div className={`gd-panel overflow-hidden !p-0 ${className}`}>
       <ChartToolbar
         chartType={chartType}
         setChartType={setChartType}

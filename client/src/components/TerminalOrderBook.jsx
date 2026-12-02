@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { useGetTradesQuery } from '../app/api.js';
 import { formatMoneyDisplay, formatTimestamp } from '../lib/formatters.js';
-import { Badge } from './ui/Badge.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/Card.jsx';
+import { GlassPanel, StatusBadge } from './ui/index.js';
 
 function buildSimulatedDepth(price) {
   const base = Number(price || 0);
@@ -49,7 +48,7 @@ function DepthSideList({ rows, maxQty, side, onSelectPrice }) {
             type="button"
             onClick={() => onSelectPrice?.(r.price)}
             title={`Use $${r.price} as Limit Price`}
-            className="relative w-full overflow-hidden rounded-lg px-2 py-1 text-[11px] tabular-nums flex items-center justify-between hover:ring-1 hover:ring-brand-border transition-all"
+            className="relative w-full overflow-hidden rounded-lg px-2 py-1 text-[11px] tabular-nums flex items-center justify-between hover:ring-1 hover:ring-[var(--gd-rim)] transition-all"
           >
             <span
               className={`absolute inset-y-0 right-0 ${isBid ? 'bg-gain-surface' : 'bg-loss-surface'}`}
@@ -76,37 +75,30 @@ export function TerminalOrderBook({ symbol, price, onSelectPrice }) {
   const depth = useMemo(() => buildSimulatedDepth(price), [price]);
 
   return (
-    <Card>
-      <CardHeader className="py-3 px-4 border-b border-border-subtle">
+    <GlassPanel className="!p-0 overflow-hidden">
+      <div className="py-3 px-4 border-b border-border-subtle">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-            <CardTitle
-              as="h2"
-              className="font-display text-xs font-semibold uppercase tracking-wider text-content-primary"
-            >
+            <Layers className="h-3.5 w-3.5 text-[var(--gd-teal)]" aria-hidden="true" />
+            <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-content-primary">
               Order Book
-            </CardTitle>
+            </h2>
           </div>
-          <Badge variant="purple" size="xs">
+          <StatusBadge tone="ink" showDot={false}>
             SIMULATED DEPTH
-          </Badge>
+          </StatusBadge>
         </div>
 
         <div
           role="group"
           aria-label="Order book and trades toggle"
-          className="mt-2.5 grid grid-cols-2 gap-1 rounded-full liquid-glass-subtle p-1"
+          className="gd-period mt-2.5 grid grid-cols-2 w-full"
         >
           <button
             type="button"
             aria-pressed={tab === 'depth'}
             onClick={() => setTab('depth')}
-            className={`rounded-full py-1 text-[11px] font-semibold transition-all ${
-              tab === 'depth'
-                ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                : 'text-content-secondary hover:text-content-primary'
-            }`}
+            className="!min-w-0 !min-h-[30px]"
           >
             Market Depth
           </button>
@@ -114,18 +106,14 @@ export function TerminalOrderBook({ symbol, price, onSelectPrice }) {
             type="button"
             aria-pressed={tab === 'trades'}
             onClick={() => setTab('trades')}
-            className={`rounded-full py-1 text-[11px] font-semibold transition-all ${
-              tab === 'trades'
-                ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                : 'text-content-secondary hover:text-content-primary'
-            }`}
+            className="!min-w-0 !min-h-[30px]"
           >
             Recent Trades
           </button>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent className="p-3.5">
+      <div className="p-3.5">
         {tab === 'depth' ? (
           depth.bids.length === 0 ? (
             <p className="py-4 text-center text-xs text-content-muted">Waiting for quote feed...</p>
@@ -159,9 +147,9 @@ export function TerminalOrderBook({ symbol, price, onSelectPrice }) {
             {trades.map((tr) => (
               <li key={tr._id} className="flex items-center justify-between py-2">
                 <div className="flex items-center gap-2">
-                  <Badge variant={tr.side === 'BUY' ? 'gain' : 'loss'} size="xs">
+                  <StatusBadge tone={tr.side === 'BUY' ? 'teal' : 'coral'} showDot={false}>
                     {tr.side}
-                  </Badge>
+                  </StatusBadge>
                   <span className="font-semibold text-content-primary tabular-nums">
                     {tr.quantity}
                   </span>
@@ -178,7 +166,7 @@ export function TerminalOrderBook({ symbol, price, onSelectPrice }) {
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }

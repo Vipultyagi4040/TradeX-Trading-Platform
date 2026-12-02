@@ -17,8 +17,7 @@ import { PriceChange } from '../../components/PriceChange.jsx';
 import { TerminalMarketWatch } from '../../components/TerminalMarketWatch.jsx';
 import { TerminalOrderBook } from '../../components/TerminalOrderBook.jsx';
 import { TradeTicket } from '../../components/TradeTicket.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Card, CardContent, CardHeader } from '../../components/ui/Card.jsx';
+import { GlassButton, GlassPanel, GlassSelect, StatusBadge } from '../../components/ui/index.js';
 import { selectLiveQuote } from '../../features/realtime/realtimeSlice.js';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { extractErrorMessage, formatMoneyDisplay } from '../../lib/formatters.js';
@@ -44,12 +43,12 @@ function TerminalDockOpenOrders({ openOrders, onCancelOrder, isCancelling }) {
       {openOrders.map((o) => (
         <div
           key={o._id}
-          className="flex flex-wrap items-center justify-between gap-2 p-3.5 hover:bg-[var(--glass-bg-hover)] transition-colors"
+          className="flex flex-wrap items-center justify-between gap-2 p-3.5 hover:bg-[var(--gd-inner)] transition-colors"
         >
           <div className="flex items-center gap-2.5">
-            <Badge variant={o.side === 'BUY' ? 'gain' : 'loss'} size="xs">
+            <StatusBadge tone={o.side === 'BUY' ? 'teal' : 'coral'} showDot={false}>
               {o.side}
-            </Badge>
+            </StatusBadge>
             <span className="font-bold text-content-primary">{o.symbol}</span>
             <span className="text-content-secondary tabular-nums">{o.quantity} shares</span>
           </div>
@@ -57,15 +56,15 @@ function TerminalDockOpenOrders({ openOrders, onCancelOrder, isCancelling }) {
             <span className="text-content-secondary">
               @ {o.limitPrice ? formatMoneyDisplay(o.limitPrice, 2) : 'MKT'} ({o.timeInForce})
             </span>
-            <button
-              type="button"
+            <GlassButton
+              variant="danger"
+              size="xs"
+              leftIcon={XCircle}
               disabled={isCancelling}
               onClick={() => onCancelOrder(o._id)}
-              className="royal-btn-danger-pill inline-flex items-center gap-1 border border-loss-border bg-loss-surface px-3 py-1 text-[11px] font-semibold text-loss-text disabled:opacity-50"
             >
-              <XCircle className="h-3 w-3" aria-hidden="true" />
-              <span>Cancel</span>
-            </button>
+              Cancel
+            </GlassButton>
           </div>
         </div>
       ))}
@@ -86,14 +85,14 @@ function TerminalDockPositions({ holdings, onSelectSymbol }) {
       {holdings.map((h) => (
         <div
           key={h.symbol}
-          className="flex flex-wrap items-center justify-between gap-2 p-3.5 hover:bg-[var(--glass-bg-hover)] transition-colors"
+          className="flex flex-wrap items-center justify-between gap-2 p-3.5 hover:bg-[var(--gd-inner)] transition-colors"
         >
           <button
             type="button"
             onClick={() => onSelectSymbol(h.symbol)}
             className="text-left group"
           >
-            <span className="text-sm font-bold text-content-primary group-hover:text-brand">
+            <span className="text-sm font-bold text-content-primary group-hover:text-[var(--gd-teal)]">
               {h.symbol}
             </span>
             <span className="block text-[11px] text-content-muted tabular-nums">
@@ -128,37 +127,34 @@ function TerminalWorkspaceDock({
   ];
 
   return (
-    <Card>
-      <CardHeader className="py-2.5 px-4 border-b border-border-subtle">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {tabs.map((t) => {
-              const Icon = t.icon;
-              const active = tab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTab(t.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
-                    active
-                      ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                      : 'text-content-secondary hover:bg-[var(--glass-bg-hover)] hover:text-content-primary'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-          <Link to="/orders" className="text-[11px] font-semibold text-brand hover:underline">
-            All orders
-          </Link>
+    <GlassPanel className="!p-0 overflow-hidden">
+      <div className="py-2.5 px-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-2">
+        <div className="gd-period flex-wrap">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTab(t.key)}
+                className="inline-flex items-center gap-1.5 !min-h-[30px]"
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
         </div>
-      </CardHeader>
-      <CardContent className="p-0">
+        <Link
+          to="/orders"
+          className="text-[11px] font-semibold text-[var(--gd-teal)] hover:underline"
+        >
+          All orders
+        </Link>
+      </div>
+      <div>
         {tab === 'open' ? (
           <TerminalDockOpenOrders
             openOrders={openOrders}
@@ -176,12 +172,12 @@ function TerminalWorkspaceDock({
             {orders.map((o) => (
               <div
                 key={o._id}
-                className="flex items-center justify-between p-3.5 hover:bg-[var(--glass-bg-hover)] transition-colors"
+                className="flex items-center justify-between p-3.5 hover:bg-[var(--gd-inner)] transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <Badge variant={o.side === 'BUY' ? 'gain' : 'loss'} size="xs">
+                  <StatusBadge tone={o.side === 'BUY' ? 'teal' : 'coral'} showDot={false}>
                     {o.side}
-                  </Badge>
+                  </StatusBadge>
                   <span className="font-semibold text-content-primary tabular-nums">
                     {o.quantity} shares
                   </span>
@@ -199,8 +195,8 @@ function TerminalWorkspaceDock({
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -209,9 +205,9 @@ function TerminalHeader({ selectedSymbol, catalog, marketStatus, onSelectSymbol 
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-brand" aria-hidden="true" />
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
-            Trading <span className="text-royal-gradient">Terminal</span>
+          <Activity className="h-5 w-5 text-[var(--gd-teal)]" aria-hidden="true" />
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-content-primary">
+            Trading Terminal
           </h1>
         </div>
         <p className="mt-0.5 text-xs text-content-muted">
@@ -223,11 +219,11 @@ function TerminalHeader({ selectedSymbol, catalog, marketStatus, onSelectSymbol 
         <label htmlFor="terminal-symbol" className="text-xs font-medium text-content-secondary">
           Symbol
         </label>
-        <select
+        <GlassSelect
           id="terminal-symbol"
           value={selectedSymbol}
           onChange={(e) => onSelectSymbol(e.target.value)}
-          className="rounded-control liquid-glass-subtle px-3 py-1.5 text-sm font-bold text-content-primary transition-colors focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          selectClassName="text-sm font-bold"
         >
           {catalog.length === 0 ? (
             <option value={selectedSymbol}>{selectedSymbol}</option>
@@ -238,7 +234,7 @@ function TerminalHeader({ selectedSymbol, catalog, marketStatus, onSelectSymbol 
               </option>
             ))
           )}
-        </select>
+        </GlassSelect>
       </div>
     </div>
   );
@@ -246,20 +242,20 @@ function TerminalHeader({ selectedSymbol, catalog, marketStatus, onSelectSymbol 
 
 function TerminalQuoteBar({ selectedSymbol, stockName, quote }) {
   return (
-    <Card
+    <GlassPanel
       variant="hero"
-      className="col-span-12 lg:col-span-7 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4"
+      className="col-span-12 lg:col-span-7 flex flex-wrap items-center justify-between gap-4"
     >
       <div className="flex flex-wrap items-center gap-4">
         <div>
-          <span className="font-display text-2xl font-bold tracking-tight text-content-primary text-glow-violet">
+          <span className="font-display text-2xl font-bold tracking-tight text-content-primary">
             {selectedSymbol}
           </span>
           <span className="ml-2 text-xs text-content-muted font-medium">{stockName}</span>
         </div>
 
         <div className="flex items-center gap-3 tabular-nums border-l border-border-subtle pl-4">
-          <span className="font-display text-2xl sm:text-3xl font-bold text-content-primary text-glow-violet">
+          <span className="font-display text-2xl sm:text-3xl font-bold text-content-primary">
             {formatMoneyDisplay(quote?.price, 2)}
           </span>
           <PriceChange value={quote?.change} percent={quote?.changePercent} size="md" />
@@ -269,7 +265,7 @@ function TerminalQuoteBar({ selectedSymbol, stockName, quote }) {
       {quote ? (
         <PriceBadge source={quote.source} asOf={quote.asOf} isStale={quote.isStale} />
       ) : null}
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -344,14 +340,14 @@ export default function TerminalPage() {
   return (
     <div className="bento-grid items-start animate-page-enter">
       <div className="col-span-12 lg:col-span-5">
-        <Card className="p-4 sm:p-5">
+        <GlassPanel>
           <TerminalHeader
             selectedSymbol={selectedSymbol}
             catalog={catalog}
             marketStatus={marketStatus}
             onSelectSymbol={handleSymbolChange}
           />
-        </Card>
+        </GlassPanel>
       </div>
 
       <TerminalQuoteBar
@@ -392,7 +388,7 @@ export default function TerminalPage() {
         />
       </div>
 
-      <div className="col-span-12 lg:col-span-5 xl:col-span-3 space-y-5 xl:sticky xl:top-20">
+      <div className="col-span-12 lg:col-span-5 xl:col-span-3 space-y-5 xl:sticky xl:top-6">
         <TradeTicket
           symbol={selectedSymbol}
           quote={quote}

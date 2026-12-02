@@ -12,10 +12,14 @@ import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackS
 import { PortfolioValueChart } from '../../components/PortfolioValueChart.jsx';
 import { PriceBadge } from '../../components/PriceBadge.jsx';
 import { PriceChange } from '../../components/PriceChange.jsx';
-import { AnimatedNumber } from '../../components/ui/AnimatedNumber.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Button } from '../../components/ui/Button.jsx';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card.jsx';
+import {
+  AnimatedNumber,
+  GlassButton,
+  GlassPanel,
+  MetricCard,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { Sparkline } from '../../components/ui/Sparkline.jsx';
 import { formatMoneyDisplay, formatSignedMoney, formatTimestamp } from '../../lib/formatters.js';
 
@@ -47,63 +51,62 @@ function PortfolioMetricsGrid({ summary }) {
       aria-label="Portfolio summary metrics"
       className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 h-full content-between"
     >
-      <Card variant="hero" className="p-5 sm:p-6">
-        <div className="flex items-center justify-between text-content-muted">
-          <p className="text-[11px] font-semibold uppercase tracking-wider">
-            Total Portfolio Value
-          </p>
-          <Wallet className="h-4 w-4 text-brand" aria-hidden="true" />
-        </div>
-        <p className="mt-2 font-display text-3xl sm:text-4xl font-bold text-content-primary text-glow-violet tabular-nums">
+      <MetricCard
+        tone="teal"
+        label="Total Portfolio Value"
+        icon={Wallet}
+        value={
           <AnimatedNumber value={metrics.totalValue} format={(v) => formatMoneyDisplay(v, 2)} />
-        </p>
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-          <PriceBadge
-            source={metrics.isStale ? 'STALE' : 'SIMULATED'}
-            asOf={metrics.asOf}
-            isStale={metrics.isStale}
-            compact
-          />
-          <span className="text-[11px] text-content-muted tabular-nums">
-            Invested {formatMoneyDisplay(metrics.invested, 2)}
-          </span>
-        </div>
-      </Card>
+        }
+        footer={
+          <div className="mt-1 flex w-full flex-wrap items-center justify-between gap-2">
+            <PriceBadge
+              source={metrics.isStale ? 'STALE' : 'SIMULATED'}
+              asOf={metrics.asOf}
+              isStale={metrics.isStale}
+              compact
+            />
+            <span className="text-[11px] opacity-90 tabular-nums">
+              Invested {formatMoneyDisplay(metrics.invested, 2)}
+            </span>
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Card className="p-4">
-          <div className="flex items-center justify-between text-content-muted">
-            <p className="text-[11px] font-medium">Invested Value</p>
-            <Badge variant="neutral" size="xs">
+        <MetricCard
+          label="Invested Value"
+          badge={
+            <StatusBadge tone="ink" showDot={false}>
               Cost
-            </Badge>
-          </div>
-          <p className="mt-1.5 font-display text-xl font-bold text-content-primary text-glow-violet tabular-nums">
+            </StatusBadge>
+          }
+          value={
             <AnimatedNumber value={metrics.invested} format={(v) => formatMoneyDisplay(v, 2)} />
-          </p>
-          <p className="mt-1 text-[11px] text-content-muted">Avg cost basis</p>
-        </Card>
+          }
+          subtext="Avg cost basis"
+        />
 
-        <Card className="p-4">
-          <div className="flex items-center justify-between text-content-muted">
-            <p className="text-[11px] font-medium">Cash in Open Orders</p>
-            <Badge variant="neutral" size="xs">
+        <MetricCard
+          label="Cash in Open Orders"
+          badge={
+            <StatusBadge tone="ink" showDot={false}>
               USD
-            </Badge>
-          </div>
-          <p className="mt-1.5 font-display text-xl font-bold text-content-primary text-glow-violet tabular-nums">
+            </StatusBadge>
+          }
+          value={
             <AnimatedNumber value={metrics.reservedCash} format={(v) => formatMoneyDisplay(v, 2)} />
-          </p>
-          <p className="mt-1 text-[11px] text-content-muted tabular-nums">
-            Free: {formatMoneyDisplay(metrics.availableCash, 2)}
-          </p>
-        </Card>
+          }
+          subtext={`Free: ${formatMoneyDisplay(metrics.availableCash, 2)}`}
+        />
       </div>
 
-      <Card className="p-4 sm:p-5">
+      <GlassPanel className="p-4 sm:p-5">
         <div className="flex items-center justify-between text-content-muted">
           <p className="text-[11px] font-medium">Total Returns &amp; P/L</p>
-          <Briefcase className="h-4 w-4 text-content-muted" aria-hidden="true" />
+          <span className="gd-metric-icon" aria-hidden="true">
+            <Briefcase className="h-4 w-4" />
+          </span>
         </div>
         <div className="mt-2">
           <PriceChange value={metrics.pnlValue} percent={metrics.pnlPct} size="lg" />
@@ -112,7 +115,7 @@ function PortfolioMetricsGrid({ summary }) {
           Unrealized {formatMoneyDisplay(metrics.unrealizedPnl, 2)} • Realized{' '}
           {formatMoneyDisplay(metrics.realizedPnl, 2)}
         </p>
-      </Card>
+      </GlassPanel>
     </section>
   );
 }
@@ -124,92 +127,92 @@ function HoldingsTable({ holdings, onBrowseMarket }) {
         title="No stocks in your portfolio"
         description="Buy a US stock from Markets or the Trading Terminal to start tracking holdings."
         action={
-          <Button variant="primary" size="sm" leftIcon={Compass} onClick={onBrowseMarket}>
+          <GlassButton variant="primary" size="sm" leftIcon={Compass} onClick={onBrowseMarket}>
             Buy your first stock
-          </Button>
+          </GlassButton>
         }
       />
     );
   }
 
   return (
-    <div className="liquid-glass overflow-x-auto rounded-card">
+    <div className="gd-table-scroll">
       <table className="w-full text-left text-xs">
-        <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] uppercase tracking-wider text-content-secondary">
+        <thead>
           <tr>
-            <th className="px-4 py-3 font-semibold">Stock</th>
-            <th className="px-4 py-3 text-right font-semibold">Shares (Locked)</th>
-            <th className="px-4 py-3 text-right font-semibold">Avg Cost</th>
-            <th className="px-4 py-3 text-right font-semibold">Last Price</th>
-            <th className="px-4 py-3 text-right font-semibold">Invested</th>
-            <th className="px-4 py-3 text-right font-semibold">Market Value</th>
-            <th className="px-4 py-3 text-right font-semibold">Return</th>
-            <th className="hidden sm:table-cell px-4 py-3 text-center font-semibold">Trend</th>
-            <th className="hidden xl:table-cell px-4 py-3 font-semibold">Source</th>
-            <th className="px-4 py-3 text-right font-semibold">Action</th>
+            <th>Stock</th>
+            <th className="text-right">Shares (Locked)</th>
+            <th className="text-right">Avg Cost</th>
+            <th className="text-right">Last Price</th>
+            <th className="text-right">Invested</th>
+            <th className="text-right">Market Value</th>
+            <th className="text-right">Return</th>
+            <th className="hidden sm:table-cell text-center">Trend</th>
+            <th className="hidden xl:table-cell">Source</th>
+            <th className="text-right">Action</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border-subtle text-content-primary">
+        <tbody className="text-content-primary">
           {holdings.map((h) => {
             const investedVal = h.totalCost ?? Number(h.quantity || 0) * Number(h.avgCost || 0);
             const trendData = [Number(h.avgCost || h.lastPrice || 0), Number(h.lastPrice || 0)];
             return (
-              <tr key={h.symbol} className="hover:bg-[var(--glass-bg-hover)] transition-colors">
-                <td className="px-4 py-3.5">
+              <tr key={h.symbol} className="hover:bg-[var(--gd-inner)] transition-colors">
+                <td>
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/stocks/${h.symbol}`}
-                      className="text-sm font-bold text-content-primary hover:text-brand transition-colors"
+                      className="text-sm font-bold text-content-primary hover:text-[var(--gd-teal)] transition-colors"
                     >
                       {h.symbol}
                     </Link>
                     {h.exchange ? (
-                      <Badge variant="neutral" size="xs">
+                      <StatusBadge tone="ink" showDot={false}>
                         {h.exchange}
-                      </Badge>
+                      </StatusBadge>
                     ) : null}
                   </div>
                   <p className="text-[11px] text-content-muted">{h.name || h.sector}</p>
                 </td>
-                <td className="px-4 py-3.5 text-right text-xs tabular-nums">
+                <td className="text-right text-xs tabular-nums">
                   <span className="font-semibold text-content-primary">
                     {Number(h.quantity).toLocaleString('en-US')}
                   </span>{' '}
                   <span
                     className={
-                      Number(h.lockedQuantity) > 0 ? 'text-warn-text' : 'text-content-muted'
+                      Number(h.lockedQuantity) > 0 ? 'text-[var(--gd-ochre)]' : 'text-content-muted'
                     }
                   >
                     ({h.lockedQuantity})
                   </span>
                 </td>
-                <td className="px-4 py-3.5 text-right tabular-nums text-content-secondary">
+                <td className="text-right tabular-nums text-content-secondary">
                   {formatMoneyDisplay(h.avgCost, 2)}
                 </td>
-                <td className="px-4 py-3.5 text-right font-medium text-content-primary tabular-nums">
+                <td className="text-right font-medium text-content-primary tabular-nums">
                   {formatMoneyDisplay(h.lastPrice, 2)}
                 </td>
-                <td className="px-4 py-3.5 text-right tabular-nums text-content-secondary">
+                <td className="text-right tabular-nums text-content-secondary">
                   {formatMoneyDisplay(investedVal, 2)}
                 </td>
-                <td className="px-4 py-3.5 text-right font-bold text-content-primary tabular-nums">
+                <td className="text-right font-bold text-content-primary tabular-nums">
                   {formatMoneyDisplay(h.marketValue, 2)}
                 </td>
-                <td className="px-4 py-3.5 text-right">
+                <td className="text-right">
                   <PriceChange value={h.unrealizedPnl} percent={h.unrealizedPnlPct} size="xs" />
                 </td>
-                <td className="hidden sm:table-cell px-4 py-3.5 text-center">
+                <td className="hidden sm:table-cell text-center">
                   <div className="flex justify-center">
                     <Sparkline data={trendData} width={65} height={18} />
                   </div>
                 </td>
-                <td className="hidden xl:table-cell px-4 py-3.5">
+                <td className="hidden xl:table-cell">
                   <PriceBadge source={h.priceSource} isStale={h.isStale} compact />
                 </td>
-                <td className="px-4 py-3.5 text-right">
+                <td className="text-right">
                   <Link
                     to={`/stocks/${h.symbol}`}
-                    className="royal-btn-secondary inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-content-primary"
+                    className="gd-secondary inline-flex items-center gap-1 !min-h-[30px] !px-3 !py-1 text-xs font-semibold"
                   >
                     <span>Trade</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -226,29 +229,24 @@ function HoldingsTable({ holdings, onBrowseMarket }) {
 
 function PortfolioHeader() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Your <span className="text-royal-gradient">Portfolio</span>
-        </h1>
-        <p className="mt-1 text-xs text-content-muted">
-          Track your simulated holdings, returns, and asset breakdown.
-        </p>
-      </div>
-
-      <div className="flex items-center gap-2.5">
-        <Link to="/market">
-          <Button variant="secondary" size="sm" leftIcon={Compass}>
-            Explore Markets
-          </Button>
-        </Link>
-        <Link to="/terminal">
-          <Button variant="primary" size="sm">
-            Trade Terminal
-          </Button>
-        </Link>
-      </div>
-    </div>
+    <PageHeader
+      title="Your Portfolio"
+      subtitle="Track your simulated holdings, returns, and asset breakdown."
+      actions={
+        <>
+          <Link to="/market">
+            <GlassButton variant="secondary" size="sm" leftIcon={Compass}>
+              Explore Markets
+            </GlassButton>
+          </Link>
+          <Link to="/terminal">
+            <GlassButton variant="primary" size="sm">
+              Trade Terminal
+            </GlassButton>
+          </Link>
+        </>
+      }
+    />
   );
 }
 
@@ -256,21 +254,19 @@ function PortfolioAllocationCard({ allocation }) {
   const slices = allocation?.slices || [];
 
   return (
-    <Card className="h-full">
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center gap-2">
-          <PieChart className="h-4 w-4 text-brand" aria-hidden="true" />
-          <CardTitle as="h2" className="text-sm font-semibold text-content-primary">
-            Asset Allocation
-          </CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="p-5 pt-3">
-        <Suspense fallback={<SkeletonRows rows={3} label="Loading allocation chart" />}>
-          <AllocationDonut slices={slices} />
-        </Suspense>
-      </CardContent>
-    </Card>
+    <GlassPanel
+      className="h-full"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <PieChart className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
+          <span>Asset Allocation</span>
+        </span>
+      }
+    >
+      <Suspense fallback={<SkeletonRows rows={3} label="Loading allocation chart" />}>
+        <AllocationDonut slices={slices} />
+      </Suspense>
+    </GlassPanel>
   );
 }
 
@@ -298,21 +294,21 @@ function PortfolioSectorCard({ allocation, holdings }) {
   }, [allocation]);
 
   return (
-    <Card className="h-full flex flex-col justify-between">
-      <CardHeader className="py-3.5 px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-brand" aria-hidden="true" />
-            <CardTitle as="h2" className="text-sm font-semibold text-content-primary">
-              Sector Allocation
-            </CardTitle>
-          </div>
-          <Badge variant="neutral" size="xs">
-            {holdings.length} Holdings
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="p-5 pt-3 space-y-3 flex-1">
+    <GlassPanel
+      className="h-full flex flex-col justify-between"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Layers className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
+          <span>Sector Allocation</span>
+        </span>
+      }
+      action={
+        <StatusBadge tone="ink" showDot={false}>
+          {holdings.length} Holdings
+        </StatusBadge>
+      }
+    >
+      <div className="space-y-3 flex-1">
         {sectors.length === 0 ? (
           <p className="py-4 text-xs text-content-muted">
             Sector breakdown appears once you hold equity positions.
@@ -326,17 +322,17 @@ function PortfolioSectorCard({ allocation, holdings }) {
                   {formatMoneyDisplay(sec.value, 2)} ({sec.pct}%)
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-app-subtle">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--gd-track)]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[var(--accent-dark)] to-[var(--accent-bright)] shadow-violet transition-all duration-300"
+                  className="h-full rounded-full bg-[var(--gd-teal)] transition-all duration-300"
                   style={{ width: `${Math.min(100, sec.pct)}%` }}
                 />
               </div>
             </div>
           ))
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -345,12 +341,12 @@ function PortfolioTransactionsSection({ transactions }) {
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-brand" aria-hidden="true" />
+          <History className="h-4 w-4 text-[var(--gd-teal)]" aria-hidden="true" />
           <h2 className="font-display text-sm font-bold text-content-primary">
             Recent Transaction History
           </h2>
         </div>
-        <Link to="/history" className="text-xs font-semibold text-brand hover:underline">
+        <Link to="/history" className="text-xs font-semibold text-[var(--gd-teal)] hover:underline">
           View full history
         </Link>
       </div>
@@ -360,50 +356,46 @@ function PortfolioTransactionsSection({ transactions }) {
           description="Your deposits, buys, and sells will appear here."
         />
       ) : (
-        <div className="liquid-glass overflow-x-auto rounded-card">
+        <div className="gd-table-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] uppercase tracking-wider text-content-secondary">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold">Type</th>
-                <th className="px-4 py-3 font-semibold">Description</th>
-                <th className="px-4 py-3 text-right font-semibold">Amount</th>
-                <th className="px-4 py-3 text-right font-semibold">Balance After</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Balance After</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle text-content-primary">
+            <tbody className="text-content-primary">
               {transactions.map((t) => {
                 const isPos = Number(t.amount || 0) > 0;
+                const badgeTone = t.type?.includes('BUY')
+                  ? 'coral'
+                  : t.type?.includes('SELL') || t.type?.includes('CREDIT')
+                    ? 'teal'
+                    : 'ink';
                 return (
-                  <tr key={t._id} className="hover:bg-[var(--glass-bg-hover)] transition-colors">
-                    <td className="px-4 py-3 text-content-muted whitespace-nowrap tabular-nums">
+                  <tr key={t._id} className="hover:bg-[var(--gd-inner)] transition-colors">
+                    <td className="text-content-muted whitespace-nowrap tabular-nums">
                       {formatTimestamp(t.createdAt)}
                     </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant={
-                          t.type?.includes('BUY')
-                            ? 'loss'
-                            : t.type?.includes('SELL') || t.type?.includes('CREDIT')
-                              ? 'gain'
-                              : 'neutral'
-                        }
-                        size="xs"
-                      >
+                    <td>
+                      <StatusBadge tone={badgeTone} showDot={false}>
                         {t.type}
-                      </Badge>
+                      </StatusBadge>
                     </td>
-                    <td className="px-4 py-3 text-content-secondary max-w-[260px] truncate">
+                    <td className="text-content-secondary max-w-[260px] truncate">
                       {t.description || 'Account ledger entry'}
                     </td>
                     <td
-                      className={`px-4 py-3 text-right font-semibold tabular-nums ${
+                      className={`text-right font-semibold tabular-nums ${
                         isPos ? 'text-gain-text' : 'text-loss-text'
                       }`}
                     >
                       {formatSignedMoney(t.amount)}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-content-primary tabular-nums">
+                    <td className="text-right font-semibold text-content-primary tabular-nums">
                       {formatMoneyDisplay(t.balanceAfter, 2)}
                     </td>
                   </tr>
@@ -435,9 +427,10 @@ export default function PortfolioPage() {
   if (summaryQ.isLoading || holdingsQ.isLoading) {
     return (
       <div className="space-y-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Your <span className="text-royal-gradient">Portfolio</span>
-        </h1>
+        <PageHeader
+          title="Your Portfolio"
+          subtitle="Track your simulated holdings, returns, and asset breakdown."
+        />
         <SkeletonRows rows={6} label="Loading portfolio" />
       </div>
     );
@@ -446,9 +439,10 @@ export default function PortfolioPage() {
   if (summaryQ.isError || holdingsQ.isError) {
     return (
       <div className="space-y-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-content-primary text-glow-violet">
-          Your <span className="text-royal-gradient">Portfolio</span>
-        </h1>
+        <PageHeader
+          title="Your Portfolio"
+          subtitle="Track your simulated holdings, returns, and asset breakdown."
+        />
         <ErrorState message="Could not load portfolio details." onRetry={summaryQ.refetch} />
       </div>
     );
@@ -465,7 +459,7 @@ export default function PortfolioPage() {
       <PortfolioHeader />
 
       <div className="bento-grid items-stretch">
-        <Card className="col-span-12 xl:col-span-8 p-5 flex flex-col justify-between">
+        <GlassPanel className="col-span-12 xl:col-span-8 flex flex-col justify-between">
           <PortfolioValueChart
             performance={performance}
             fallbackValue={summary?.totalValue}
@@ -473,7 +467,7 @@ export default function PortfolioPage() {
             onRangeChange={setPerfRange}
             isLoading={performanceQ.isLoading}
           />
-        </Card>
+        </GlassPanel>
 
         <div className="col-span-12 xl:col-span-4">
           <PortfolioMetricsGrid summary={summary} />
@@ -487,23 +481,23 @@ export default function PortfolioPage() {
           <PortfolioSectorCard allocation={allocation} holdings={holdings} />
         </div>
 
-        <Card className="col-span-12 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold text-content-primary">
-              Holdings ({holdings.length})
-            </h2>
+        <GlassPanel
+          className="col-span-12 space-y-4"
+          title={`Holdings (${holdings.length})`}
+          action={
             <PriceBadge
               source={summary?.isStale ? 'STALE' : 'SIMULATED'}
               asOf={summary?.asOf}
               isStale={summary?.isStale}
             />
-          </div>
+          }
+        >
           <HoldingsTable holdings={holdings} onBrowseMarket={() => navigate('/market')} />
-        </Card>
+        </GlassPanel>
 
-        <Card className="col-span-12 p-5">
+        <GlassPanel className="col-span-12">
           <PortfolioTransactionsSection transactions={transactions} />
-        </Card>
+        </GlassPanel>
       </div>
     </div>
   );

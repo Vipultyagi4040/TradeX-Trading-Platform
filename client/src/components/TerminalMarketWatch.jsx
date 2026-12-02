@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { Search } from 'lucide-react';
 import { selectLiveQuotesMap } from '../features/realtime/realtimeSlice.js';
 import { formatMoneyDisplay } from '../lib/formatters.js';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/Card.jsx';
+import { GlassInput, GlassPanel, StatusBadge } from './ui/index.js';
 
 function formatWatchPct(pct) {
   if (pct > 0) return { cls: 'text-gain-text', text: `▲ +${pct.toFixed(2)}%` };
@@ -24,14 +24,14 @@ function MarketWatchRow({ stock, live, isSelected, onSelectSymbol }) {
         aria-current={isSelected ? 'true' : undefined}
         className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors ${
           isSelected
-            ? 'border border-brand-border bg-brand-surface'
-            : 'border border-transparent hover:bg-[var(--glass-bg-hover)]'
+            ? 'border border-[var(--gd-rim)] bg-[var(--gd-raised)]'
+            : 'border border-transparent hover:bg-[var(--gd-inner)]'
         }`}
       >
         <div className="min-w-0">
           <p
             className={`font-display text-xs font-bold tracking-tight ${
-              isSelected ? 'text-brand' : 'text-content-primary'
+              isSelected ? 'text-[var(--gd-teal)]' : 'text-content-primary'
             }`}
           >
             {stock.symbol}
@@ -61,37 +61,29 @@ export function TerminalMarketWatch({ catalog = [], selectedSymbol, onSelectSymb
     : catalog;
 
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="py-3 px-4 border-b border-border-subtle space-y-2.5">
+    <GlassPanel className="flex flex-col !p-0 overflow-hidden">
+      <div className="py-3 px-4 border-b border-border-subtle space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle
-            as="h2"
-            className="text-xs font-semibold uppercase tracking-wider text-content-primary"
-          >
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-content-primary">
             Market Watch
-          </CardTitle>
-          <span className="rounded-md liquid-glass-subtle px-1.5 py-0.5 text-[10px] font-medium text-content-muted tabular-nums">
+          </h2>
+          <StatusBadge tone="ink" showDot={false}>
             {filtered.length} US Stocks
-          </span>
+          </StatusBadge>
         </div>
 
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter symbols..."
-            aria-label="Filter market watch symbols"
-            className="w-full rounded-xl liquid-glass-subtle pl-8 pr-3 py-1.5 text-xs text-content-primary placeholder:text-content-muted focus:border-brand focus:outline-none"
-          />
-        </div>
-      </CardHeader>
+        <GlassInput
+          icon={Search}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Filter symbols..."
+          aria-label="Filter market watch symbols"
+          inputClassName="text-xs"
+        />
+      </div>
 
-      <CardContent className="p-2 max-h-[300px] xl:max-h-[620px] overflow-y-auto">
+      <div className="p-2 max-h-[300px] xl:max-h-[620px] overflow-y-auto">
         {filtered.length === 0 ? (
           <p className="p-4 text-center text-xs text-content-muted">No matching symbols.</p>
         ) : (
@@ -107,7 +99,7 @@ export function TerminalMarketWatch({ catalog = [], selectedSymbol, onSelectSymb
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </GlassPanel>
   );
 }

@@ -1,16 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, Download, History, Search, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Download, Search, Wallet } from 'lucide-react';
 import {
   useGetPortfolioSummaryQuery,
   useGetTradesQuery,
   useGetTransactionsQuery,
 } from '../../app/api.js';
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackStates.jsx';
-import { AnimatedNumber } from '../../components/ui/AnimatedNumber.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Button } from '../../components/ui/Button.jsx';
-import { Card } from '../../components/ui/Card.jsx';
+import {
+  AnimatedNumber,
+  GlassButton,
+  GlassInput,
+  GlassPanel,
+  GlassSelect,
+  MetricCard,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
 import { buildCsvContent, triggerCsvDownload } from '../../lib/csvExport.js';
@@ -30,40 +36,33 @@ function HistorySummaryCards({ trades, summary, tab, onSwitchTab, canExport, onE
 
   return (
     <section aria-label="Activity summary" className="col-span-12 bento-grid items-stretch">
-      <Card
+      <GlassPanel
         variant="hero"
-        className="col-span-12 lg:col-span-5 p-5 flex flex-col justify-between gap-4"
+        className="col-span-12 lg:col-span-5 flex flex-col justify-between gap-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-content-muted">
               Available Cash
             </span>
-            <p className="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-content-primary text-glow-violet tabular-nums">
+            <p className="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-content-primary tabular-nums">
               <AnimatedNumber
                 value={summary?.availableCash ?? 0}
                 format={(v) => formatMoneyDisplay(v, 2)}
               />
             </p>
           </div>
-          <Wallet className="h-5 w-5 text-brand shrink-0" aria-hidden="true" />
+          <span className="gd-metric-icon" aria-hidden="true">
+            <Wallet className="h-4 w-4 text-[var(--gd-teal)]" />
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
-          <div
-            role="group"
-            aria-label="History view tabs"
-            className="flex items-center gap-1 rounded-full liquid-glass-subtle p-1"
-          >
+          <div role="group" aria-label="History view tabs" className="gd-period">
             <button
               type="button"
               aria-pressed={tab === 'trades'}
               onClick={() => onSwitchTab('trades')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all select-none ${
-                tab === 'trades'
-                  ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                  : 'text-content-secondary hover:text-content-primary'
-              }`}
             >
               Executed Trades
             </button>
@@ -71,17 +70,12 @@ function HistorySummaryCards({ trades, summary, tab, onSwitchTab, canExport, onE
               type="button"
               aria-pressed={tab === 'transactions'}
               onClick={() => onSwitchTab('transactions')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all select-none ${
-                tab === 'transactions'
-                  ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                  : 'text-content-secondary hover:text-content-primary'
-              }`}
             >
               Cash Ledger
             </button>
           </div>
 
-          <Button
+          <GlassButton
             variant="secondary"
             size="sm"
             leftIcon={Download}
@@ -89,45 +83,37 @@ function HistorySummaryCards({ trades, summary, tab, onSwitchTab, canExport, onE
             onClick={onExportCsv}
           >
             Export CSV
-          </Button>
+          </GlassButton>
         </div>
-      </Card>
+      </GlassPanel>
 
       <div className="col-span-12 lg:col-span-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Card className="p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-content-muted">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Total Buy Value
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-gain" aria-hidden="true" />
-          </div>
-          <p className="mt-2 font-display text-2xl sm:text-3xl font-bold text-content-primary text-glow-violet tabular-nums">
+        <MetricCard
+          label="Total Buy Value"
+          icon={ArrowUpRight}
+          value={
             <AnimatedNumber value={totals.buyTotal} format={(v) => formatMoneyDisplay(v, 2)} />
-          </p>
-          <span className="mt-1 text-[11px] text-content-muted">Completed purchases</span>
-        </Card>
+          }
+          subtext="Completed purchases"
+        />
 
-        <Card className="p-5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-content-muted">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Total Sell Value
-            </span>
-            <ArrowDownLeft className="h-4 w-4 text-loss" aria-hidden="true" />
-          </div>
-          <p className="mt-2 font-display text-2xl sm:text-3xl font-bold text-content-primary text-glow-violet tabular-nums">
+        <MetricCard
+          label="Total Sell Value"
+          icon={ArrowDownLeft}
+          value={
             <AnimatedNumber value={totals.sellTotal} format={(v) => formatMoneyDisplay(v, 2)} />
-          </p>
-          <span className="mt-1 text-[11px] text-content-muted">Completed sales</span>
-        </Card>
+          }
+          subtext="Completed sales"
+        />
       </div>
     </section>
   );
 }
 
-function getTxBadgeVariant(type = '') {
-  if (type.includes('BUY') || type === 'RESERVE') return 'loss';
-  if (type.includes('SELL') || type.includes('CREDIT') || type === 'RELEASE') return 'gain';
-  return 'neutral';
+function getTxBadgeTone(type = '') {
+  if (type.includes('BUY') || type === 'RESERVE') return 'coral';
+  if (type.includes('SELL') || type.includes('CREDIT') || type === 'RELEASE') return 'teal';
+  return 'ink';
 }
 
 function TransactionsTable({ transactions, onSelectItem }) {
@@ -140,62 +126,64 @@ function TransactionsTable({ transactions, onSelectItem }) {
     );
   }
   return (
-    <div className="liquid-glass overflow-x-auto rounded-card">
-      <table className="w-full text-left text-xs">
-        <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] uppercase tracking-wider text-content-secondary">
-          <tr>
-            <th className="px-4 py-3 font-semibold">Ref</th>
-            <th className="px-4 py-3 font-semibold">Date</th>
-            <th className="px-4 py-3 font-semibold">Type</th>
-            <th className="px-4 py-3 font-semibold">Description</th>
-            <th className="px-4 py-3 text-right font-semibold">Amount</th>
-            <th className="px-4 py-3 text-right font-semibold">Balance After</th>
-            <th className="px-4 py-3 font-semibold">Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border-subtle text-content-primary">
-          {transactions.map((t) => {
-            const isPositive = Number(t.amount || 0) > 0;
-            const shortId = t._id ? String(t._id).slice(-8).toUpperCase() : `SEQ-${t.sequence}`;
-            return (
-              <tr
-                key={t._id || t.sequence}
-                onClick={() => onSelectItem({ kind: 'transaction', data: t })}
-                className="cursor-pointer hover:bg-[var(--glass-bg-hover)] transition-colors"
-              >
-                <td className="px-4 py-3.5 font-mono text-[11px] text-content-muted">#{shortId}</td>
-                <td className="px-4 py-3.5 text-content-muted whitespace-nowrap tabular-nums">
-                  {formatTimestamp(t.createdAt)}
-                </td>
-                <td className="px-4 py-3.5 text-xs">
-                  <Badge variant={getTxBadgeVariant(t.type)} size="xs">
-                    {t.type}
-                  </Badge>
-                </td>
-                <td className="px-4 py-3.5 text-content-secondary max-w-[260px] truncate">
-                  {t.description || 'Account ledger entry'}
-                </td>
-                <td
-                  className={`px-4 py-3.5 text-right font-semibold tabular-nums ${
-                    isPositive ? 'text-gain-text' : 'text-loss-text'
-                  }`}
+    <GlassPanel>
+      <div className="gd-table-scroll">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th className="text-right">Amount</th>
+              <th className="text-right">Balance After</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody className="text-content-primary">
+            {transactions.map((t) => {
+              const isPositive = Number(t.amount || 0) > 0;
+              const shortId = t._id ? String(t._id).slice(-8).toUpperCase() : `SEQ-${t.sequence}`;
+              return (
+                <tr
+                  key={t._id || t.sequence}
+                  onClick={() => onSelectItem({ kind: 'transaction', data: t })}
+                  className="cursor-pointer hover:bg-[var(--gd-inner)] transition-colors"
                 >
-                  {formatSignedMoney(t.amount)}
-                </td>
-                <td className="px-4 py-3.5 text-right font-semibold text-content-primary tabular-nums">
-                  {formatMoneyDisplay(t.balanceAfter, 2)}
-                </td>
-                <td className="px-4 py-3.5">
-                  <Badge variant="gain" size="xs">
-                    SETTLED
-                  </Badge>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                  <td className="font-mono text-[11px] text-content-muted">#{shortId}</td>
+                  <td className="text-content-muted whitespace-nowrap tabular-nums">
+                    {formatTimestamp(t.createdAt)}
+                  </td>
+                  <td className="text-xs">
+                    <StatusBadge tone={getTxBadgeTone(t.type)} showDot={false}>
+                      {t.type}
+                    </StatusBadge>
+                  </td>
+                  <td className="text-content-secondary max-w-[260px] truncate">
+                    {t.description || 'Account ledger entry'}
+                  </td>
+                  <td
+                    className={`text-right font-semibold tabular-nums ${
+                      isPositive ? 'text-gain-text' : 'text-loss-text'
+                    }`}
+                  >
+                    {formatSignedMoney(t.amount)}
+                  </td>
+                  <td className="text-right font-semibold text-content-primary tabular-nums">
+                    {formatMoneyDisplay(t.balanceAfter, 2)}
+                  </td>
+                  <td>
+                    <StatusBadge tone="teal" showDot={false}>
+                      SETTLED
+                    </StatusBadge>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </GlassPanel>
   );
 }
 
@@ -209,86 +197,91 @@ function TradesTable({ trades, onSelectItem }) {
     );
   }
   return (
-    <div className="liquid-glass overflow-x-auto rounded-card">
-      <table className="w-full text-left text-xs">
-        <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] uppercase tracking-wider text-content-secondary">
-          <tr>
-            <th className="px-4 py-3 font-semibold">Ref</th>
-            <th className="px-4 py-3 font-semibold">Date</th>
-            <th className="px-4 py-3 font-semibold">Symbol</th>
-            <th className="px-4 py-3 font-semibold">Side</th>
-            <th className="px-4 py-3 text-right font-semibold">Qty</th>
-            <th className="px-4 py-3 text-right font-semibold">Price</th>
-            <th className="px-4 py-3 text-right font-semibold">Total Value</th>
-            <th className="px-4 py-3 text-right font-semibold">Realized P/L</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border-subtle text-content-primary">
-          {trades.map((tr) => {
-            const shortId = tr._id ? String(tr._id).slice(-8).toUpperCase() : 'TRADE';
-            return (
-              <tr
-                key={tr._id}
-                onClick={() => onSelectItem({ kind: 'trade', data: tr })}
-                className="cursor-pointer hover:bg-[var(--glass-bg-hover)] transition-colors"
-              >
-                <td className="px-4 py-3.5 font-mono text-[11px] text-content-muted">#{shortId}</td>
-                <td className="px-4 py-3.5 text-content-muted whitespace-nowrap tabular-nums">
-                  {formatTimestamp(tr.executedAt)}
-                </td>
-                <td className="px-4 py-3.5 text-sm font-bold text-content-primary">
-                  <Link
-                    to={`/stocks/${tr.symbol}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="hover:text-brand transition-colors"
-                  >
-                    {tr.symbol}
-                  </Link>
-                </td>
-                <td className="px-4 py-3.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge variant={tr.side === 'BUY' ? 'gain' : 'loss'} size="xs">
-                      {tr.side}
-                    </Badge>
-                    {tr.executionSession === 'SIMULATED_AFTER_HOURS' ? (
-                      <Badge variant="purple" size="xs">
-                        SIMULATED
-                      </Badge>
-                    ) : null}
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 text-right font-semibold text-content-primary tabular-nums">
-                  {Number(tr.quantity).toLocaleString('en-US')}
-                </td>
-                <td className="px-4 py-3.5 text-right tabular-nums text-content-secondary">
-                  {formatMoneyDisplay(tr.price, 4)}
-                </td>
-                <td className="px-4 py-3.5 text-right font-semibold text-content-primary tabular-nums">
-                  {formatMoneyDisplay(tr.notional, 2)}
-                </td>
-                <td
-                  className={`px-4 py-3.5 text-right font-semibold tabular-nums ${
-                    tr.realizedPnl
-                      ? Number(tr.realizedPnl) >= 0
-                        ? 'text-gain-text'
-                        : 'text-loss-text'
-                      : 'text-content-muted'
-                  }`}
+    <GlassPanel>
+      <div className="gd-table-scroll">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Date</th>
+              <th>Symbol</th>
+              <th>Side</th>
+              <th className="text-right">Qty</th>
+              <th className="text-right">Price</th>
+              <th className="text-right">Total Value</th>
+              <th className="text-right">Realized P/L</th>
+            </tr>
+          </thead>
+          <tbody className="text-content-primary">
+            {trades.map((tr) => {
+              const shortId = tr._id ? String(tr._id).slice(-8).toUpperCase() : 'TRADE';
+              return (
+                <tr
+                  key={tr._id}
+                  onClick={() => onSelectItem({ kind: 'trade', data: tr })}
+                  className="cursor-pointer hover:bg-[var(--gd-inner)] transition-colors"
                 >
-                  {tr.realizedPnl ? formatSignedMoney(tr.realizedPnl) : 'N/A'}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                  <td className="font-mono text-[11px] text-content-muted">#{shortId}</td>
+                  <td className="text-content-muted whitespace-nowrap tabular-nums">
+                    {formatTimestamp(tr.executedAt)}
+                  </td>
+                  <td className="text-sm font-bold text-content-primary">
+                    <Link
+                      to={`/stocks/${tr.symbol}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:text-[var(--gd-teal)] transition-colors"
+                    >
+                      {tr.symbol}
+                    </Link>
+                  </td>
+                  <td>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge tone={tr.side === 'BUY' ? 'teal' : 'coral'} showDot={false}>
+                        {tr.side}
+                      </StatusBadge>
+                      {tr.executionSession === 'SIMULATED_AFTER_HOURS' ? (
+                        <StatusBadge tone="ink" showDot={false}>
+                          SIMULATED
+                        </StatusBadge>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td className="text-right font-semibold text-content-primary tabular-nums">
+                    {Number(tr.quantity).toLocaleString('en-US')}
+                  </td>
+                  <td className="text-right tabular-nums text-content-secondary">
+                    {formatMoneyDisplay(tr.price, 4)}
+                  </td>
+                  <td className="text-right font-semibold text-content-primary tabular-nums">
+                    {formatMoneyDisplay(tr.notional, 2)}
+                  </td>
+                  <td
+                    className={`text-right font-semibold tabular-nums ${
+                      tr.realizedPnl
+                        ? Number(tr.realizedPnl) >= 0
+                          ? 'text-gain-text'
+                          : 'text-loss-text'
+                        : 'text-content-muted'
+                    }`}
+                  >
+                    {tr.realizedPnl ? formatSignedMoney(tr.realizedPnl) : 'N/A'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </GlassPanel>
   );
 }
 
 function HistoryDetailModal({ selectedItem, onClose }) {
   if (!selectedItem) return null;
   const { kind, data } = selectedItem;
+  const isSimulated =
+    data.executionSession === 'SIMULATED_AFTER_HOURS' || data.priceSource === 'SIMULATED';
+
   return (
     <Modal
       isOpen={Boolean(selectedItem)}
@@ -297,7 +290,7 @@ function HistoryDetailModal({ selectedItem, onClose }) {
       description={`Reference: ${data._id || data.executionId || `#${data.sequence}`}`}
       maxWidth="max-w-md"
     >
-      <div className="space-y-2.5 rounded-xl liquid-glass-subtle p-4 text-xs text-content-secondary tabular-nums">
+      <div className="gd-panel-subtle space-y-2.5 p-4 text-xs text-content-secondary tabular-nums">
         {kind === 'trade' ? (
           <>
             <div className="flex justify-between">
@@ -326,19 +319,11 @@ function HistoryDetailModal({ selectedItem, onClose }) {
             </div>
             <div className="flex items-center justify-between">
               <span>Execution Source</span>
-              <Badge
-                variant={
-                  data.executionSession === 'SIMULATED_AFTER_HOURS' ||
-                  data.priceSource === 'SIMULATED'
-                    ? 'purple'
-                    : 'neutral'
-                }
-                size="xs"
-              >
+              <StatusBadge tone={isSimulated ? 'ink' : 'teal'} showDot={false}>
                 {data.executionSession === 'SIMULATED_AFTER_HOURS'
                   ? 'SIMULATED (After-Hours)'
                   : data.priceSource || 'SIMULATED'}
-              </Badge>
+              </StatusBadge>
             </div>
           </>
         ) : (
@@ -420,13 +405,10 @@ function HistoryFilterBar({
   onToDateChange,
 }) {
   return (
-    <Card className="col-span-12 p-4 flex flex-wrap items-center gap-3">
-      <div className="relative flex-1 min-w-[200px]">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted"
-          aria-hidden="true"
-        />
-        <input
+    <GlassPanel className="col-span-12 flex flex-wrap items-center gap-3">
+      <div className="flex-1 min-w-[200px]">
+        <GlassInput
+          icon={Search}
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -434,16 +416,16 @@ function HistoryFilterBar({
             tab === 'trades' ? 'Search by stock symbol...' : 'Search ledger descriptions...'
           }
           aria-label="Search history records"
-          className="w-full rounded-control liquid-glass-subtle pl-8 pr-3 py-2 text-xs text-content-primary placeholder:text-content-muted focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          inputClassName="text-xs"
         />
       </div>
 
       {tab === 'transactions' ? (
-        <select
+        <GlassSelect
           value={typeFilter}
           onChange={(e) => onTypeChange(e.target.value)}
           aria-label="Filter ledger by transaction type"
-          className="rounded-control liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          selectClassName="text-xs font-medium"
         >
           <option value="">All Transaction Types</option>
           <option value="DEPOSIT">Deposits</option>
@@ -452,35 +434,37 @@ function HistoryFilterBar({
           <option value="SELL">Stock Sell</option>
           <option value="RESERVE">Order Reserve</option>
           <option value="RELEASE">Reserve Release</option>
-        </select>
+        </GlassSelect>
       ) : (
-        <select
+        <GlassSelect
           value={sideFilter}
           onChange={(e) => onSideChange(e.target.value)}
           aria-label="Filter trades by side"
-          className="rounded-control liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          selectClassName="text-xs font-medium"
         >
           <option value="">All Sides</option>
           <option value="BUY">BUY</option>
           <option value="SELL">SELL</option>
-        </select>
+        </GlassSelect>
       )}
 
-      <input
+      <GlassInput
         type="date"
         aria-label="History from date"
         value={fromDate}
         onChange={(e) => onFromDateChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-2.5 py-1.5 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+        className="w-auto min-w-[138px]"
+        inputClassName="text-xs"
       />
-      <input
+      <GlassInput
         type="date"
         aria-label="History to date"
         value={toDate}
         onChange={(e) => onToDateChange(e.target.value)}
-        className="rounded-control liquid-glass-subtle px-2.5 py-1.5 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+        className="w-auto min-w-[138px]"
+        inputClassName="text-xs"
       />
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -578,17 +562,10 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-6 animate-page-enter">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <History className="h-5 w-5 text-brand" aria-hidden="true" />
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-            Activity <span className="text-royal-gradient">History</span>
-          </h1>
-        </div>
-        <p className="mt-1 text-xs text-content-muted">
-          View your completed trades and cash ledger entries.
-        </p>
-      </div>
+      <PageHeader
+        title="Activity History"
+        subtitle="View your completed trades and cash ledger entries."
+      />
 
       <div className="bento-grid">
         <HistorySummaryCards
@@ -633,22 +610,22 @@ export default function HistoryPage() {
                 records)
               </span>
               <div className="flex gap-2">
-                <button
-                  type="button"
+                <GlassButton
+                  variant="secondary"
+                  size="xs"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
                 >
                   Previous
-                </button>
-                <button
-                  type="button"
+                </GlassButton>
+                <GlassButton
+                  variant="secondary"
+                  size="xs"
                   disabled={page >= meta.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
                 >
                   Next
-                </button>
+                </GlassButton>
               </div>
             </div>
           ) : null}

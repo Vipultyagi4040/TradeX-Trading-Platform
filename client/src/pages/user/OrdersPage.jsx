@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Eye, Search } from 'lucide-react';
+import { Eye, Search } from 'lucide-react';
 import { useCancelOrderMutation, useGetOrdersQuery } from '../../app/api.js';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/FeedbackStates.jsx';
-import { Badge } from '../../components/ui/Badge.jsx';
-import { Card } from '../../components/ui/Card.jsx';
+import {
+  GlassButton,
+  GlassInput,
+  GlassPanel,
+  GlassSelect,
+  PageHeader,
+  StatusBadge,
+} from '../../components/ui/index.js';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { addToast } from '../../features/ui/toastSlice.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
@@ -21,56 +27,56 @@ const STATUS_TABS = [
 ];
 
 function OrderStatusBadge({ status }) {
-  let variant = 'neutral';
-  if (status === 'EXECUTED') variant = 'gain';
-  else if (status === 'CANCELLED' || status === 'REJECTED') variant = 'loss';
-  else if (status === 'OPEN') variant = 'brand';
-  else if (status === 'EXPIRED') variant = 'warning';
+  let tone = 'ink';
+  if (status === 'EXECUTED') tone = 'teal';
+  else if (status === 'CANCELLED' || status === 'REJECTED') tone = 'coral';
+  else if (status === 'OPEN' || status === 'EXPIRED') tone = 'ochre';
 
   return (
-    <Badge variant={variant} size="xs" dot>
+    <StatusBadge tone={tone} showDot>
       {status}
-    </Badge>
+    </StatusBadge>
   );
 }
 
 function OrderRow({ order, onSelectReceipt, onCancelTarget }) {
   const shortId = order._id ? String(order._id).slice(-8).toUpperCase() : 'UNKNOWN';
   return (
-    <tr className="hover:bg-[var(--glass-bg-hover)] transition-colors">
-      <td className="px-4 py-3.5 font-mono text-[11px] text-content-muted whitespace-nowrap">
-        #{shortId}
-      </td>
-      <td className="px-4 py-3.5 text-content-muted whitespace-nowrap tabular-nums">
+    <tr className="hover:bg-[var(--gd-inner)] transition-colors">
+      <td className="font-mono text-[11px] text-content-muted whitespace-nowrap">#{shortId}</td>
+      <td className="text-content-muted whitespace-nowrap tabular-nums">
         {formatTimestamp(order.createdAt)}
       </td>
-      <td className="px-4 py-3.5 text-sm font-bold text-content-primary">
-        <Link to={`/stocks/${order.symbol}`} className="hover:text-brand transition-colors">
+      <td className="text-sm font-bold text-content-primary">
+        <Link
+          to={`/stocks/${order.symbol}`}
+          className="hover:text-[var(--gd-teal)] transition-colors"
+        >
           {order.symbol}
         </Link>
       </td>
-      <td className="px-4 py-3.5">
-        <Badge variant={order.side === 'BUY' ? 'gain' : 'loss'} size="xs">
+      <td>
+        <StatusBadge tone={order.side === 'BUY' ? 'teal' : 'coral'} showDot={false}>
           {order.side}
-        </Badge>
+        </StatusBadge>
       </td>
-      <td className="px-4 py-3.5 text-xs font-medium text-content-secondary">{order.type}</td>
-      <td className="px-4 py-3.5 text-right font-semibold text-content-primary tabular-nums">
+      <td className="text-xs font-medium text-content-secondary">{order.type}</td>
+      <td className="text-right font-semibold text-content-primary tabular-nums">
         {Number(order.quantity).toLocaleString('en-US')}
       </td>
-      <td className="px-4 py-3.5 text-right tabular-nums text-content-secondary">
+      <td className="text-right tabular-nums text-content-secondary">
         {order.limitPrice ? formatMoneyDisplay(order.limitPrice, 2) : '—'}
       </td>
-      <td className="px-4 py-3.5 text-right font-semibold text-content-primary tabular-nums">
+      <td className="text-right font-semibold text-content-primary tabular-nums">
         {order.avgFillPrice ? formatMoneyDisplay(order.avgFillPrice, 4) : 'Pending'}
       </td>
-      <td className="px-4 py-3.5">
+      <td>
         <div className="flex flex-wrap items-center gap-1.5">
           <OrderStatusBadge status={order.status} />
           {order.executionSession === 'SIMULATED_AFTER_HOURS' ? (
-            <Badge variant="purple" size="xs">
+            <StatusBadge tone="ink" showDot={false}>
               SIMULATED
-            </Badge>
+            </StatusBadge>
           ) : null}
         </div>
         {order.rejectReason ? (
@@ -79,25 +85,21 @@ function OrderRow({ order, onSelectReceipt, onCancelTarget }) {
           </span>
         ) : null}
       </td>
-      <td className="px-4 py-3.5 text-right">
+      <td className="text-right">
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => onSelectReceipt(order)}
             title="View order details"
             aria-label={`View ${order.symbol} order details`}
-            className="rounded-lg p-1.5 text-content-muted hover:bg-[var(--glass-bg-hover)] hover:text-content-primary transition-colors"
+            className="gd-icon-button !min-w-[32px] !min-h-[32px] text-content-muted hover:text-content-primary"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           {order.status === 'OPEN' ? (
-            <button
-              type="button"
-              onClick={() => onCancelTarget(order)}
-              className="royal-btn-danger-pill border border-loss-border bg-loss-surface px-3 py-1 text-xs font-semibold text-loss-text"
-            >
+            <GlassButton variant="danger" size="xs" onClick={() => onCancelTarget(order)}>
               Cancel
-            </button>
+            </GlassButton>
           ) : null}
         </div>
       </td>
@@ -120,7 +122,7 @@ function OrderReceiptModal({ receipt, onClose }) {
           <span className="text-content-muted">Status</span>
           <OrderStatusBadge status={receipt.status} />
         </div>
-        <div className="space-y-2 rounded-xl liquid-glass-subtle p-3.5 text-content-secondary tabular-nums">
+        <div className="gd-panel-subtle space-y-2 p-3.5 text-content-secondary tabular-nums">
           <div className="flex justify-between">
             <span>Side</span>
             <span className="font-bold text-content-primary">{receipt.side}</span>
@@ -158,9 +160,9 @@ function OrderReceiptModal({ receipt, onClose }) {
           {receipt.executionSession === 'SIMULATED_AFTER_HOURS' ? (
             <div className="flex items-center justify-between">
               <span>Execution Mode</span>
-              <Badge variant="purple" size="xs">
+              <StatusBadge tone="ink" showDot={false}>
                 SIMULATED (After-Hours)
-              </Badge>
+              </StatusBadge>
             </div>
           ) : null}
           <div className="flex justify-between border-t border-border-subtle pt-2 text-[11px] text-content-muted">
@@ -178,7 +180,7 @@ function OrderReceiptModal({ receipt, onClose }) {
           <Link
             to={`/stocks/${receipt.symbol}`}
             onClick={onClose}
-            className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--gd-teal)] hover:underline"
           >
             <span>View {receipt.symbol}</span>
           </Link>
@@ -202,17 +204,14 @@ function OrdersFilterBar({
   setPage,
 }) {
   return (
-    <Card className="col-span-12 lg:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-3">
+    <GlassPanel className="col-span-12 lg:col-span-7 flex flex-col justify-between gap-3">
       <p className="text-xs font-semibold uppercase tracking-wider text-content-muted">
         Filter & Search Orders
       </p>
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[170px]">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-muted"
-            aria-hidden="true"
-          />
-          <input
+        <div className="flex-1 min-w-[170px]">
+          <GlassInput
+            icon={Search}
             type="text"
             value={symbolSearch}
             onChange={(e) => {
@@ -222,11 +221,11 @@ function OrdersFilterBar({
             placeholder="Filter by symbol (e.g. AAPL)"
             aria-label="Filter orders by symbol"
             maxLength={10}
-            className="w-full rounded-control liquid-glass-subtle pl-8 pr-3 py-2 text-xs font-medium uppercase text-content-primary placeholder:normal-case placeholder:text-content-muted focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+            inputClassName="uppercase placeholder:normal-case text-xs font-medium"
           />
         </div>
 
-        <select
+        <GlassSelect
           id="orders-status-filter"
           aria-label="Filter orders by status"
           value={status}
@@ -234,7 +233,7 @@ function OrdersFilterBar({
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="rounded-control liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          selectClassName="text-xs font-medium"
         >
           <option value="">All Statuses</option>
           <option value="OPEN">Open / Pending</option>
@@ -242,9 +241,9 @@ function OrdersFilterBar({
           <option value="CANCELLED">Cancelled</option>
           <option value="REJECTED">Rejected</option>
           <option value="EXPIRED">Expired</option>
-        </select>
+        </GlassSelect>
 
-        <select
+        <GlassSelect
           id="orders-side-filter"
           aria-label="Filter orders by side"
           value={side}
@@ -252,14 +251,14 @@ function OrdersFilterBar({
             setSide(e.target.value);
             setPage(1);
           }}
-          className="rounded-control liquid-glass-subtle px-3 py-2 text-xs font-medium text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          selectClassName="text-xs font-medium"
         >
           <option value="">All Sides</option>
           <option value="BUY">BUY</option>
           <option value="SELL">SELL</option>
-        </select>
+        </GlassSelect>
 
-        <input
+        <GlassInput
           type="date"
           aria-label="Orders from date"
           value={fromDate}
@@ -267,9 +266,10 @@ function OrdersFilterBar({
             setFromDate(e.target.value);
             setPage(1);
           }}
-          className="rounded-control liquid-glass-subtle px-2.5 py-1.5 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          className="w-auto min-w-[138px]"
+          inputClassName="text-xs"
         />
-        <input
+        <GlassInput
           type="date"
           aria-label="Orders to date"
           value={toDate}
@@ -277,10 +277,11 @@ function OrdersFilterBar({
             setToDate(e.target.value);
             setPage(1);
           }}
-          className="rounded-control liquid-glass-subtle px-2.5 py-1.5 text-xs text-content-primary focus:border-brand focus:ring-2 focus:ring-brand/35 focus:outline-none"
+          className="w-auto min-w-[138px]"
+          inputClassName="text-xs"
         />
       </div>
-    </Card>
+    </GlassPanel>
   );
 }
 
@@ -293,22 +294,22 @@ function OrdersPagination({ meta, page, setPage }) {
         <strong className="text-content-primary">{meta.totalPages}</strong> ({meta.total} orders)
       </span>
       <div className="flex gap-2">
-        <button
-          type="button"
+        <GlassButton
+          variant="secondary"
+          size="xs"
           disabled={page <= 1}
           onClick={() => setPage((p) => p - 1)}
-          className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
         >
           Previous
-        </button>
-        <button
-          type="button"
+        </GlassButton>
+        <GlassButton
+          variant="secondary"
+          size="xs"
           disabled={page >= meta.totalPages}
           onClick={() => setPage((p) => p + 1)}
-          className="royal-btn-secondary px-4 py-1.5 font-semibold text-content-primary disabled:opacity-40"
         >
           Next
-        </button>
+        </GlassButton>
       </div>
     </div>
   );
@@ -367,38 +368,25 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6 animate-page-enter">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <ClipboardList className="h-5 w-5 text-brand" aria-hidden="true" />
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-content-primary text-glow-violet">
-              Trade <span className="text-royal-gradient">Orders</span>
-            </h1>
-          </div>
-          <p className="mt-1 text-xs text-content-muted">
-            Review open, completed, cancelled, and rejected simulated orders.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Trade Orders"
+        subtitle="Review open, completed, cancelled, and rejected simulated orders."
+      />
 
       <div className="bento-grid items-stretch">
-        <Card
+        <GlassPanel
           variant="hero"
-          className="col-span-12 lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between gap-3"
+          className="col-span-12 lg:col-span-5 flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-content-muted">
               Order Queue Views
             </p>
-            <Badge variant="neutral" size="xs">
+            <StatusBadge tone="ink" showDot={false}>
               {meta?.total ?? orders.length} Matching
-            </Badge>
+            </StatusBadge>
           </div>
-          <div
-            role="group"
-            aria-label="Order status filter tabs"
-            className="flex flex-wrap items-center gap-1.5"
-          >
+          <div role="group" aria-label="Order status filter tabs" className="gd-period flex-wrap">
             {STATUS_TABS.map((t) => (
               <button
                 key={t.label}
@@ -408,17 +396,12 @@ export default function OrdersPage() {
                   setStatus(t.key);
                   setPage(1);
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                  status === t.key
-                    ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                    : 'royal-btn-secondary text-content-secondary hover:text-content-primary'
-                }`}
               >
                 {t.label}
               </button>
             ))}
           </div>
-        </Card>
+        </GlassPanel>
 
         <OrdersFilterBar
           symbolSearch={symbolSearch}
@@ -446,24 +429,24 @@ export default function OrdersPage() {
             />
           ) : (
             <div className="space-y-4">
-              <Card className="overflow-hidden">
-                <div className="overflow-x-auto">
+              <GlassPanel>
+                <div className="gd-table-scroll">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-border-subtle bg-[var(--glass-bg-subtle)] text-[11px] uppercase tracking-wider text-content-secondary">
+                    <thead>
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Order ID</th>
-                        <th className="px-4 py-3 font-semibold">Time</th>
-                        <th className="px-4 py-3 font-semibold">Symbol</th>
-                        <th className="px-4 py-3 font-semibold">Side</th>
-                        <th className="px-4 py-3 font-semibold">Type</th>
-                        <th className="px-4 py-3 text-right font-semibold">Quantity</th>
-                        <th className="px-4 py-3 text-right font-semibold">Limit</th>
-                        <th className="px-4 py-3 text-right font-semibold">Fill Price</th>
-                        <th className="px-4 py-3 font-semibold">Status</th>
-                        <th className="px-4 py-3 text-right font-semibold">Action</th>
+                        <th>Order ID</th>
+                        <th>Time</th>
+                        <th>Symbol</th>
+                        <th>Side</th>
+                        <th>Type</th>
+                        <th className="text-right">Quantity</th>
+                        <th className="text-right">Limit</th>
+                        <th className="text-right">Fill Price</th>
+                        <th>Status</th>
+                        <th className="text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border-subtle text-content-primary">
+                    <tbody className="text-content-primary">
                       {orders.map((o) => (
                         <OrderRow
                           key={o._id}
@@ -475,7 +458,7 @@ export default function OrdersPage() {
                     </tbody>
                   </table>
                 </div>
-              </Card>
+              </GlassPanel>
 
               <OrdersPagination meta={meta} page={page} setPage={setPage} />
             </div>

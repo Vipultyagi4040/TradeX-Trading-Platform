@@ -91,7 +91,7 @@ function PortfolioChartHeader({
         <div className="flex items-center gap-2">
           <p className="text-xs font-medium text-content-secondary">{dateLabel}</p>
           {isFlat ? (
-            <span className="rounded-full border border-brand-border bg-sim-surface px-2.5 py-0.5 text-[10px] font-semibold text-sim-text">
+            <span className="gd-status" data-state="ochre">
               Flat baseline — updates after trades
             </span>
           ) : null}
@@ -117,22 +117,14 @@ function PortfolioChartHeader({
         </div>
       </div>
 
-      <div
-        role="group"
-        aria-label="Portfolio performance range"
-        className="flex items-center gap-0.5 rounded-full liquid-glass-subtle p-0.5"
-      >
+      <div role="group" aria-label="Portfolio performance range" className="gd-period flex-wrap">
         {TIMEFRAMES.map((tf) => (
           <button
             key={tf}
             type="button"
             onClick={() => onRangeChange?.(tf)}
             aria-pressed={range === tf}
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-all ${
-              range === tf
-                ? 'royal-btn-primary bg-brand text-white shadow-sm'
-                : 'text-content-secondary hover:bg-[var(--glass-bg-hover)] hover:text-content-primary'
-            }`}
+            className="!min-w-[38px] !min-h-[30px] !px-2.5"
           >
             {tf}
           </button>
