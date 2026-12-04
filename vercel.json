@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://api.tradex.example.com/api/:path*"
+      "destination": "https://tradex-api-6vpk.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
